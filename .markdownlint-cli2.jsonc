@@ -1,0 +1,2 @@
+// markdownlint 설정: 한국어 긴 문장 · 표가 많아 줄 길이(MD013), 인라인 HTML(MD033), 첫 줄 제목(MD041)은 검사하지 않는다
+{ "config": { "default": true, "MD013": false, "MD033": false, "MD041": false } }

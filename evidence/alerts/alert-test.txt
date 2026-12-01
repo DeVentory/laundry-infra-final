@@ -1,0 +1,13 @@
+# 알림 시험 2026-12-01 (시각 UTC)
+09:59:14 시험 1 시작: web-2 nginx 중지
+       1 10:00:07 LB healthz=200
+       1 10:00:12 LB healthz=200
+       1 10:00:17 LB healthz=200
+10:00:17 web-2 nginx 다시 시작
+10:01:10 시험 2 시작: 대기 DB(db-2) PostgreSQL 중지
+10:02:12 db-2 PostgreSQL 다시 시작
+## 알림 기록(/var/log/laundry-alerts.log)
+2026-12-01 09:59:38 firing WebInstanceDown warning start=2026-12-01T09:59:33 end=0001-01-01T00:00:00 http://192.168.10.x/healthz web 한 대의 /healthz 실패(LB가 남은 web으로 처리 중인지 확인)
+2026-12-01 10:00:38 resolved WebInstanceDown warning start=2026-12-01T09:59:33 end=2026-12-01T10:00:23 http://192.168.10.x/healthz web 한 대의 /healthz 실패(LB가 남은 web으로 처리 중인지 확인)
+2026-12-01 10:02:03 firing DBReplicationBroken critical start=2026-12-01T10:01:58 end=0001-01-01T00:00:00  복제 슬롯이 비활성(대기 서버 없음 → 다음 장애 때 자동 승격 불가)
+2026-12-01 10:02:33 resolved DBReplicationBroken critical start=2026-12-01T10:01:58 end=2026-12-01T10:02:28  복제 슬롯이 비활성(대기 서버 없음 → 다음 장애 때 자동 승격 불가)

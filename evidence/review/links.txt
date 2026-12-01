@@ -1,0 +1,17 @@
+# lychee(공식 컨테이너 lycheeverse/lychee, --offline: 로컬 파일 링크만) 2026-12-01 18:45:20
+cda3d70ae7d7: Pull complete
+4f5cd431e58e: Pull complete
+3a7afed9a1e3: Download complete
+3a7afed9a1e3: Pull complete
+Digest: sha256:eaff3e0a13603c9a701accfcc84f44158bb77bf36ecfa4622b626056c3463892
+Status: Downloaded newer image for lycheeverse/lychee:latest
+🔍 7 Total (in 2ms) 🔗 7 Unique ✅ 6 OK 🚫 0 Errors 👻 1 Excluded
+
+
+# 본문에 적은 저장소 경로(백틱) 존재 확인 — 자체 스크립트
+경로 61개 검사, 없는 경로 5개
+docs/REPORT.md: evidence/…
+docs/REPORT.md: config/.generated/secrets.env
+README.md: config/.generated/ssh_config
+README.md: terraform/tf.plan
+ai-log.md: evidence/deploy/terraform.tfstate.bak-*

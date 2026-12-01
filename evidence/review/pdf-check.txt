@@ -1,0 +1,37 @@
+# PDF 점검(poppler · exiftool · qpdf) 2026-12-01 18:45:38
+Title:           세탁실 예약 서비스 인프라 — 최종 과제 리포트
+Creator:         Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+Producer:        Skia/PDF m158
+Tagged:          yes
+Pages:           19
+Encrypted:       no
+Page size:       594.96 x 841.92 pts (A4)
+PDF version:     1.4
+## 글꼴(embedded 열)
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes      4  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes      5  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes      6  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes      7  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes      8  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes      9  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes     10  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes     11  0
+AAAAAA+AppleSDGothicNeo-Bold         Type 3            Custom           yes yes yes     12  0
+BAAAAA+AppleSDGothicNeo-Regular      Type 3            Custom           yes yes yes     13  0
+## 내장 이미지 해상도
+page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+--------------------------------------------------------------------------------------------
+  17     0 image    1400   900  icc     3   8  image  no       140  0   210   210 65.2K 1.8%
+  17     1 image    1400   900  icc     3   8  image  no       142  0   210   210  105K 2.9%
+  18     2 image    1400   900  icc     3   8  image  no       145  0   210   210 45.9K 1.2%
+  18     3 image    1400   900  icc     3   8  image  no       146  0   210   210 61.8K 1.7%
+  19     4 image    1400   900  icc     3   8  image  no       149  0   210   210  130K 3.5%
+## 구조 검사
+No syntax or stream encoding errors found; the file may still contain
+errors that qpdf cannot detect
+## 메타데이터(개인정보)
+Creator                         : Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+Producer                        : Skia/PDF m158
+Title                           : 세탁실 예약 서비스 인프라 — 최종 과제 리포트

@@ -28,3 +28,6 @@
 | marked | 12.x | MIT | cdn.jsdelivr.net | 리포트 HTML 렌더(PDF 생성용) |
 | mermaid | 10.x | MIT | cdn.jsdelivr.net | 리포트 도식 렌더 |
 | Pillow | 12.2.0 | MIT-CMU (HPND) | PyPI | 공개용 캡처 범례 가림 |
+| prometheus-alertmanager | 0.26.0+ds-1ubuntu0.3 | Apache-2.0 | Ubuntu 24.04 | 알림 전달(ops-1) |
+| markdownlint-cli2 | 0.24.2(공식 컨테이너) | MIT | github.com/DavidAnson/markdownlint-cli2 | 문서 형식 검사. 제출물에 넣지 않음 |
+| lychee | 공식 컨테이너(latest) | Apache-2.0 / MIT | github.com/lycheeverse/lychee | 문서 링크 검사. 제출물에 넣지 않음 |

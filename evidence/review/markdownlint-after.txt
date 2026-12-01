@@ -1,0 +1,3 @@
+# markdownlint-cli2 재검사 2026-12-01 19:07:13
+Linting: 4 files
+Summary: 0 issues in 0 files

@@ -4,6 +4,13 @@ cat > /etc/prometheus/prometheus.yml <<PROM
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
+# 알림(12/01 추가): 규칙은 laundry-rules.yml, 전달은 같은 VM의 Alertmanager
+rule_files:
+  - /etc/prometheus/laundry-rules.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['127.0.0.1:9093']
 scrape_configs:
   - job_name: node
     static_configs:
@@ -42,8 +49,100 @@ scrape_configs:
 PROM
 # 보관 기간: 과제 기간 동안(30일)
 grep -q 'retention' /etc/default/prometheus || sed -i 's|^ARGS="|ARGS="--storage.tsdb.retention.time=30d |' /etc/default/prometheus
+# 1-1) 알림 규칙: 서비스(LB) · web · DB 주 서버 · 복제 · VM · 디스크. 'for'는 V7 라우터 전환 끊김(최대 약 4초)보다 길게.
+cat > /etc/prometheus/laundry-rules.yml <<'RULES'
+groups:
+  - name: laundry
+    interval: 5s
+    rules:
+      - alert: ServiceDown
+        expr: probe_success{job="blackbox_lb", instance=~".*/healthz"} == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations: {summary: "LB 경유 /healthz 실패(사용자에게 서비스 중단)"}
+      - alert: WebInstanceDown
+        expr: probe_success{job="blackbox_web"} == 0
+        for: 15s
+        labels: {severity: warning}
+        annotations: {summary: "web 한 대의 /healthz 실패(LB가 남은 web으로 처리 중인지 확인)"}
+      - alert: DBPrimaryMissing
+        expr: count(pg_up == 1 and pg_replication_is_replica == 0) < 1 or absent(pg_replication_is_replica == 0)
+        for: 15s
+        labels: {severity: critical}
+        annotations: {summary: "쓰기 가능한 주 DB가 보이지 않음(감시 스크립트의 승격 여부 확인)"}
+      - alert: DBReplicationBroken
+        expr: sum(pg_replication_slot_slot_is_active) < 1 or absent(pg_replication_slot_slot_is_active)
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "복제 슬롯이 비활성(대기 서버 없음 → 다음 장애 때 자동 승격 불가)"}
+      - alert: DBReplicationLagHigh
+        expr: max(pg_replication_slots_pg_wal_lsn_diff) > 512 * 1024 * 1024
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "대기 서버가 512MB 넘게 뒤처짐(슬롯 상한 2GB 전에 확인)"}
+      - alert: TargetDown
+        expr: up == 0
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "수집 대상 응답 없음(VM 또는 exporter)"}
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.15
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "루트 디스크 여유 15% 미만"}
+RULES
+promtool check rules /etc/prometheus/laundry-rules.yml | tail -1
 promtool check config /etc/prometheus/prometheus.yml | tail -1
 systemctl restart prometheus
+
+# 1-2) Alertmanager: 같은 VM의 webhook 수신기로 전달해 /var/log/laundry-alerts.log에 남긴다.
+#      이그레스 거부 정책상 외부 메신저 · 메일로는 보낼 수 없음(보내려면 해당 주소만 이그레스 허용 필요).
+dpkg -s prometheus-alertmanager >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq prometheus-alertmanager >/dev/null
+cat > /etc/prometheus/alertmanager.yml <<'AM'
+route:
+  receiver: log
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+receivers:
+  - name: log
+    webhook_configs:
+      - url: http://127.0.0.1:9095/alert
+        send_resolved: true
+AM
+cat > /usr/local/bin/laundry-alert-log <<'PY'
+#!/usr/bin/env python3
+# Alertmanager webhook 수신기: 받은 알림을 한 줄씩 기록한다(상태 · 이름 · 심각도 · 시작/해결 시각 · 요약).
+import json, datetime
+from http.server import BaseHTTPRequestHandler, HTTPServer
+class H(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
+        now = datetime.datetime.now(datetime.timezone.utc).strftime('%F %T')
+        with open('/var/log/laundry-alerts.log', 'a') as f:
+            for a in body.get('alerts', []):
+                f.write(f"{now} {a.get('status')} {a['labels'].get('alertname')} {a['labels'].get('severity','')} "
+                        f"start={a.get('startsAt','')[:19]} end={a.get('endsAt','')[:19]} {a['labels'].get('instance','')} "
+                        f"{a.get('annotations',{}).get('summary','')}\n")
+        self.send_response(200); self.end_headers()
+    def log_message(self, *a): pass
+HTTPServer(('127.0.0.1', 9095), H).serve_forever()
+PY
+chmod 755 /usr/local/bin/laundry-alert-log
+cat > /etc/systemd/system/laundry-alert-log.service <<'UNIT'
+[Unit]
+Description=Laundry alert webhook logger
+[Service]
+ExecStart=/usr/local/bin/laundry-alert-log
+Restart=always
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now laundry-alert-log >/dev/null 2>&1; systemctl restart laundry-alert-log
+amtool check-config /etc/prometheus/alertmanager.yml 2>&1 | grep -E 'SUCCESS|FAIL' | head -1
+systemctl enable prometheus-alertmanager >/dev/null 2>&1; systemctl restart prometheus-alertmanager
 
 # 2) DB 백업: 15분마다 주 서버를 찾아 pg_dump(-Fc), 최근 96개(약 24시간) 보관
 install -d -m 700 /var/backups/laundry
