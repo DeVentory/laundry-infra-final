@@ -1,0 +1,17 @@
+# 위반 실증: 임시 사본에서 expunge=false, SSH 공개 포트 22로 바꿈
+Passed checks: 1, Failed checks: 4, Skipped checks: 0
+Check: CKV2_LAUNDRY_2: "VPC는 가상 라우터 이중화 오퍼링(Redundant)을 써야 한다"
+	File: /network.tf:3-9
+Check: CKV2_LAUNDRY_1: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+	FAILED for resource: module.data.cloudstack_instance.this
+	File: /modules/vm/main.tf:2-19
+Check: CKV2_LAUNDRY_1: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+	FAILED for resource: module.web.cloudstack_instance.this
+	File: /modules/vm/main.tf:2-19
+Check: CKV2_LAUNDRY_1: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+	FAILED for resource: module.ops.cloudstack_instance.this
+	File: /modules/vm/main.tf:2-19
+Check: CKV2_LAUNDRY_3: "포트포워딩으로 외부에 22번을 그대로 열지 않는다"
+	FAILED for resource: cloudstack_port_forward.ssh
+	File: /network.tf:111-120
+exit=1

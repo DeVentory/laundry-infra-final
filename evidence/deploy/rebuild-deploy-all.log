@@ -1,0 +1,25 @@
+접속 설정: ~/infra-final/config/.generated/ssh_config
+== db-1 (주 서버)
+설정 변경으로 재시작
+주 서버 준비: 역할 · DB · 스키마 · 복제 슬롯(db2)
+in_recovery=false
+pg_up 1
+== db-2 (대기 서버)
+대기 서버 시작: 192.168.20.x에서 기본 백업 후 스트리밍 복제
+in_recovery=true, status=streaming
+pg_up 1
+== cache-1
+PONG
+== web-1
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-1-<학번>","db":"192.168.20.x","cache":"up"}
+== web-2
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-2-<학번>","db":"192.168.20.x","cache":"up"}
+== ops-1
+
+2026-12-01 02:00:15 ok host=192.168.20.x file=laundry-20261201T020015.dump bytes=5839 sec=.240364785
+2026-12-01 02:00:15.882 start threshold=3 interval=0.5s check_timeout=1s
+PRIMARY=192.168.20.x
+STANDBY=192.168.20.x
+FENCE=

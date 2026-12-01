@@ -1,0 +1,29 @@
+module.ops["ops-1"].cloudstack_instance.this: Destroying... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31]
+module.ops["ops-1"].cloudstack_instance.this: Still destroying... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31, 00m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still destroying... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31, 00m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Destroying... [id=edc6bb50-d7bc-4524-98e0-d335298856ba]
+module.ops["loadgen-1"].cloudstack_instance.this: Still destroying... [id=edc6bb50-d7bc-4524-98e0-d335298856ba, 00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Destruction complete after 16s
+module.data["db-2"].cloudstack_instance.this: Destroying... [id=8966baf6-3275-4d02-921a-880d7d22c617]
+module.data["db-2"].cloudstack_instance.this: Still destroying... [id=8966baf6-3275-4d02-921a-880d7d22c617, 00m10s elapsed]
+module.data["db-2"].cloudstack_instance.this: Destruction complete after 16s
+cloudstack_loadbalancer_rule.http: Destroying... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1]
+cloudstack_loadbalancer_rule.http: Still destroying... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1, 00m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Destroying... [id=216e7624-c3a8-4d8b-b272-702b373b4379]
+module.data["db-1"].cloudstack_instance.this: Still destroying... [id=216e7624-c3a8-4d8b-b272-702b373b4379, 00m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Destruction complete after 16s
+module.data["cache-1"].cloudstack_instance.this: Destroying... [id=cc861f42-8966-4afc-ac1b-0abb046f65cb]
+module.data["cache-1"].cloudstack_instance.this: Still destroying... [id=cc861f42-8966-4afc-ac1b-0abb046f65cb, 00m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Destruction complete after 16s
+cloudstack_ipaddress.ssh: Destroying... [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_ipaddress.ssh: Still destroying... [id=282fae55-844b-4487-9af1-2f191fb93d8d, 00m10s elapsed]
+cloudstack_ipaddress.ssh: Still destroying... [id=282fae55-844b-4487-9af1-2f191fb93d8d, 00m20s elapsed]
+
+Error: Error disassociating IP address 282fae55-844b-4487-9af1-2f191fb93d8d: Undefined error: {"errorcode":530,"errortext":"Failed to disassociate IP address"}
+
+
+Error: Error destroying instance: Undefined error: {"errorcode":530,"errortext":"Failed to expunge vm VM instance {\"id\":8436,\"instanceName\":\"i-534-8436-VM\",\"type\":\"User\",\"uuid\":\"fc6f9a33-3eca-4230-b087-36e651d8cb31\"}"}
+
+
+Error: Undefined error: {"errorcode":530,"errortext":"Unable to remove load balancer rule 7605"}
+

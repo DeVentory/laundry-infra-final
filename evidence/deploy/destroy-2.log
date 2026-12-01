@@ -1,0 +1,10 @@
+module.ops["ops-1"].cloudstack_instance.this: Destroying... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31]
+module.ops["ops-1"].cloudstack_instance.this: Still destroying... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31, 00m10s elapsed]
+cloudstack_loadbalancer_rule.http: Destroying... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1]
+cloudstack_loadbalancer_rule.http: Still destroying... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1, 00m10s elapsed]
+
+Error: Error destroying instance: Undefined error: {"errorcode":530,"errortext":"Failed to expunge vm VM instance {\"id\":8436,\"instanceName\":\"i-534-8436-VM\",\"type\":\"User\",\"uuid\":\"fc6f9a33-3eca-4230-b087-36e651d8cb31\"}"}
+
+
+Error: Undefined error: {"errorcode":530,"errortext":"Unable to remove load balancer rule 7605"}
+

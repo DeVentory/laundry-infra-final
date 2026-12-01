@@ -1,0 +1,8 @@
+요청 999 VU 200
+새 연결 1000
+* Connected to 10.0.x.x (10.0.x.x) port 80
+< connection: close
+* Closing connection
+* Connected to 10.0.x.x (10.0.x.x) port 80
+< connection: close
+* Closing connection

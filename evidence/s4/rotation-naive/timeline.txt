@@ -1,0 +1,9 @@
+16:46:54.798 교체 시작 mode=naive primary=db-2 (값은 secrets.env, 이전 값은 secrets.env.prev)
+16:46:56.210 web-1 앱 재시작(새 비밀번호)
+16:46:56.217 web-2 앱 재시작(새 비밀번호)
+16:47:01.816 DB 역할 비밀번호 변경 완료(db-2)
+16:47:02.377 web-1 healthz 정상
+16:47:02.911 web-2 healthz 정상
+16:47:03.440 ops-1 백업 접속 정보 갱신
+16:47:04.083 이전 비밀번호 접속 시도: connection to server at "192.168.20.x", port 5432 failed: FATAL:  password aut
+16:47:04.101 교체 완료

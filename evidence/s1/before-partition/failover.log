@@ -1,0 +1,23 @@
+2026-11-30 10:23:25.919 start threshold=5 interval=1s
+2026-11-30 10:23:49.952 primary 192.168.20.x check failed (1/5) result=''
+2026-11-30 10:23:51.039 primary 192.168.20.x ok again after 1 failure(s)
+2026-11-30 10:24:48.854 primary 192.168.20.x check failed (1/5) result=''
+2026-11-30 10:24:49.898 primary 192.168.20.x check failed (2/5) result=''
+2026-11-30 10:24:50.941 primary 192.168.20.x check failed (3/5) result=''
+2026-11-30 10:24:51.983 primary 192.168.20.x check failed (4/5) result=''
+2026-11-30 10:24:53.027 primary 192.168.20.x check failed (5/5) result=''
+2026-11-30 10:24:53.094 PROMOTE start standby=192.168.20.x
+2026-11-30 10:24:53.461 PROMOTE done new_primary=192.168.20.x old_primary=192.168.20.x
+2026-11-30 10:26:47.906 FENCED old_primary=192.168.20.x (default_transaction_read_only=on)
+2026-11-30 10:27:26.772 start threshold=5 interval=1s
+2026-11-30 13:20:39.738 primary 192.168.20.x check failed (1/5) result=''
+2026-11-30 13:20:42.782 primary 192.168.20.x check failed (2/5) result=''
+2026-11-30 13:20:45.826 primary 192.168.20.x check failed (3/5) result=''
+2026-11-30 13:20:48.869 primary 192.168.20.x check failed (4/5) result=''
+2026-11-30 13:20:51.913 primary 192.168.20.x check failed (5/5) result=''
+2026-11-30 13:20:51.996 PROMOTE start standby=192.168.20.x
+2026-11-30 13:20:52.374 PROMOTE done new_primary=192.168.20.x old_primary=192.168.20.x
+2026-11-30 13:21:40.517 FENCED old_primary=192.168.20.x (default_transaction_read_only=on)
+PRIMARY=192.168.20.x
+STANDBY=
+FENCE=192.168.20.x

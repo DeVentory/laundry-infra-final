@@ -1,0 +1,121 @@
+data.cloudstack_template.ubuntu: Reading...
+data.cloudstack_template.ubuntu: Read complete after 1s [id=5e526193-3f7d-4929-bf6b-bc3360f2a3d8]
+data.cloudstack_zone.this: Reading...
+data.cloudstack_zone.this: Read complete after 0s [id=7b9de49f-6879-4b4e-8c0c-13f7ff0a86d4]
+cloudstack_vpc.main: Refreshing state... [id=b0e09264-eff7-40b2-ba26-af024c6b4912]
+cloudstack_ipaddress.ssh: Refreshing state... [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_ipaddress.lb: Refreshing state... [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_network_acl.tier["web"]: Refreshing state... [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl.tier["data"]: Refreshing state... [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+cloudstack_network_acl.tier["ops"]: Refreshing state... [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network.tier["web"]: Refreshing state... [id=65ea61e8-732a-424b-8c10-62823f709d60]
+cloudstack_network.tier["data"]: Refreshing state... [id=3ea4d877-b068-4c0d-aeba-e49b703d5e60]
+cloudstack_network.tier["ops"]: Refreshing state... [id=81288081-c713-4623-a769-b8e57c464f8b]
+cloudstack_network_acl_rule.tier["web"]: Refreshing state... [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl_rule.tier["ops"]: Refreshing state... [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network_acl_rule.tier["data"]: Refreshing state... [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+module.data["db-2"].cloudstack_instance.this: Refreshing state... [id=8966baf6-3275-4d02-921a-880d7d22c617]
+module.data["db-1"].cloudstack_instance.this: Refreshing state... [id=216e7624-c3a8-4d8b-b272-702b373b4379]
+module.web["web-2"].cloudstack_instance.this: Refreshing state... [id=2596253d-2ee7-4131-9af4-891ff93588fc]
+module.web["web-1"].cloudstack_instance.this: Refreshing state... [id=7952ba9e-a6f0-4c59-b689-36b1d2ab7170]
+cloudstack_loadbalancer_rule.http: Refreshing state... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # cloudstack_port_forward.ssh will be created
+  + resource "cloudstack_port_forward" "ssh" {
+      + id            = (known after apply)
+      + ip_address_id = "282fae55-844b-4487-9af1-2f191fb93d8d"
+      + managed       = false
+
+      + forward {
+          + private_port       = 22
+          + protocol           = "tcp"
+          + public_port        = 2222
+          + uuid               = (known after apply)
+          + virtual_machine_id = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # module.data["cache-1"].cloudstack_instance.this will be created
+  + resource "cloudstack_instance" "this" {
+      + display_name     = "cache-1-<학번>"
+      + expunge          = true
+      + group            = (known after apply)
+      + id               = (known after apply)
+      + ip_address       = (known after apply)
+      + name             = "cache-1-<학번>"
+      + network_id       = "3ea4d877-b068-4c0d-aeba-e49b703d5e60"
+      + project          = (known after apply)
+      + root_disk_size   = 20
+      + service_offering = "Small"
+      + start_vm         = true
+      + tags             = (known after apply)
+      + template         = "5e526193-3f7d-4929-bf6b-bc3360f2a3d8"
+      + uefi             = false
+      + user_data        = "29ab549314e895b73d2298b0355e52db37aba4f3"
+      + zone             = "DKU"
+    }
+
+  # module.ops["loadgen-1"].cloudstack_instance.this will be created
+  + resource "cloudstack_instance" "this" {
+      + display_name     = "loadgen-1-<학번>"
+      + expunge          = true
+      + group            = (known after apply)
+      + id               = (known after apply)
+      + ip_address       = (known after apply)
+      + name             = "loadgen-1-<학번>"
+      + network_id       = "81288081-c713-4623-a769-b8e57c464f8b"
+      + project          = (known after apply)
+      + root_disk_size   = 20
+      + service_offering = "Medium"
+      + start_vm         = true
+      + tags             = (known after apply)
+      + template         = "5e526193-3f7d-4929-bf6b-bc3360f2a3d8"
+      + uefi             = false
+      + user_data        = "7b4367273de64494320734a62ac94b95ae454c59"
+      + zone             = "DKU"
+    }
+
+  # module.ops["ops-1"].cloudstack_instance.this will be created
+  + resource "cloudstack_instance" "this" {
+      + display_name     = "ops-1-<학번>"
+      + expunge          = true
+      + group            = (known after apply)
+      + id               = (known after apply)
+      + ip_address       = (known after apply)
+      + name             = "ops-1-<학번>"
+      + network_id       = "81288081-c713-4623-a769-b8e57c464f8b"
+      + project          = (known after apply)
+      + root_disk_size   = 20
+      + service_offering = "Small"
+      + start_vm         = true
+      + tags             = (known after apply)
+      + template         = "5e526193-3f7d-4929-bf6b-bc3360f2a3d8"
+      + uefi             = false
+      + user_data        = "1305420fa9159d70aa649c0c12d1889efdee4d5c"
+      + zone             = "DKU"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ private_ips = {
+      ~ cache-1   = "192.168.20.x" -> (known after apply)
+      ~ loadgen-1 = "192.168.30.x" -> (known after apply)
+      ~ ops-1     = "192.168.30.x" -> (known after apply)
+        # (4 unchanged attributes hidden)
+    }
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to:
+<임시 경로>
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "<임시 경로>"

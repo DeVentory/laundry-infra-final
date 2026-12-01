@@ -1,0 +1,15 @@
+test_db_replace_fails_without_allow (policies.test_check_plan.PolicyTest.test_db_replace_fails_without_allow) ... ok
+test_egress_any_https_fails (policies.test_check_plan.PolicyTest.test_egress_any_https_fails) ... ok
+test_external_non_32_fails (policies.test_check_plan.PolicyTest.test_external_non_32_fails) ... ok
+test_good_plan_passes (policies.test_check_plan.PolicyTest.test_good_plan_passes) ... ok
+test_missing_egress_deny_fails (policies.test_check_plan.PolicyTest.test_missing_egress_deny_fails) ... ok
+test_missing_expunge_fails (policies.test_check_plan.PolicyTest.test_missing_expunge_fails) ... ok
+test_non_redundant_vpc_fails (policies.test_check_plan.PolicyTest.test_non_redundant_vpc_fails) ... ok
+test_open_ingress_fails (policies.test_check_plan.PolicyTest.test_open_ingress_fails) ... ok
+test_over_budget_fails (policies.test_check_plan.PolicyTest.test_over_budget_fails) ... ok
+test_single_web_fails (policies.test_check_plan.PolicyTest.test_single_web_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK

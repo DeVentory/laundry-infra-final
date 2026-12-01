@@ -1,0 +1,13 @@
+Dec 01 02:34:07.697283 web-1-<학번> node[3188]: ⚠️ 캐시 오류: Socket closed unexpectedly
+Dec 01 02:34:08.214063 web-1-<학번> node[3188]: 🧊 캐시 연결됨
+Dec 01 02:34:10.993943 web-1-<학번> systemd[1]: Stopping laundry.service - Laundry reservation app...
+Dec 01 02:34:11.001886 web-1-<학번> systemd[1]: laundry.service: Deactivated successfully.
+Dec 01 02:34:11.002070 web-1-<학번> systemd[1]: Stopped laundry.service - Laundry reservation app.
+Dec 01 02:34:11.002113 web-1-<학번> systemd[1]: laundry.service: Consumed 4.694s CPU time, 62.9M memory peak, 0B memory swap peak.
+Dec 01 02:34:11.010313 web-1-<학번> systemd[1]: Started laundry.service - Laundry reservation app.
+Dec 01 02:34:12.034887 web-1-<학번> node[3687]: 🧺 세탁실 예약 서버: http://localhost:3000
+Dec 01 02:34:12.053558 web-1-<학번> node[3687]: 🧊 캐시 연결됨
+Dec 01 02:34:12.098022 web-1-<학번> node[3687]: 🗄️ 주 DB 서버: 192.168.20.x
+Dec 01 02:34:12.145289 web-1-<학번> node[3687]: 🧹 cleanup: 2026-11-24 이전 예약 정리 완료
+Dec 01 02:35:11.609442 web-1-<학번> node[3687]: ❌ POST /api/login 쓰기 가능한 DB 서버를 찾지 못했습니다
+Dec 01 02:35:14.827227 web-1-<학번> node[3687]: 🗄️ 주 DB 서버: 192.168.20.x

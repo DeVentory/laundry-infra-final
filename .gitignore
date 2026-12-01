@@ -1,0 +1,29 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tf.plan
+terraform.tfvars
+*.auto.tfvars
+crash.log
+
+# 시크릿·키
+.env
+.env.*
+*.pem
+*.key
+id_*
+kubeconfig*
+
+# 앱
+node_modules/
+
+# OS
+.DS_Store
+
+# 배포 스크립트가 만드는 파일(접속 설정, 비밀번호)
+config/.generated/
+
+# Python
+__pycache__/

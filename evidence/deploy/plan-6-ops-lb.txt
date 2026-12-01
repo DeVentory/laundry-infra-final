@@ -1,0 +1,101 @@
+data.cloudstack_template.ubuntu: Reading...
+data.cloudstack_template.ubuntu: Read complete after 1s [id=5e526193-3f7d-4929-bf6b-bc3360f2a3d8]
+data.cloudstack_zone.this: Reading...
+data.cloudstack_zone.this: Read complete after 0s [id=7b9de49f-6879-4b4e-8c0c-13f7ff0a86d4]
+cloudstack_vpc.main: Refreshing state... [id=e25f9d2f-d0ff-428c-ab38-c17ef980f367]
+cloudstack_ipaddress.lb: Refreshing state... [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_ipaddress.ssh: Refreshing state... [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_network_acl.tier["web"]: Refreshing state... [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl.tier["ops"]: Refreshing state... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl.tier["data"]: Refreshing state... [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+cloudstack_network.tier["data"]: Refreshing state... [id=a7fd3d98-955b-4f20-baf5-8f0a22321f42]
+cloudstack_network.tier["web"]: Refreshing state... [id=5814eca4-077c-46b5-8a44-d4c2f902c486]
+cloudstack_network.tier["ops"]: Refreshing state... [id=ce931f12-cf4d-4310-9cd8-d89027e8598d]
+cloudstack_network_acl_rule.tier["data"]: Refreshing state... [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+cloudstack_network_acl_rule.tier["ops"]: Refreshing state... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.tier["web"]: Refreshing state... [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl_rule.egress_deny["ops"]: Refreshing state... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.egress_deny["web"]: Refreshing state... [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl_rule.egress_deny["data"]: Refreshing state... [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+module.web["web-2"].cloudstack_instance.this: Refreshing state... [id=cfa3039d-1143-4472-9924-9c0b8661f684]
+module.web["web-1"].cloudstack_instance.this: Refreshing state... [id=c0532389-5223-493f-bc66-5864a7b0b4f5]
+module.ops["ops-1"].cloudstack_instance.this: Refreshing state... [id=1e5f3479-6de1-4921-b76e-8b613413f06b]
+module.ops["loadgen-1"].cloudstack_instance.this: Refreshing state... [id=49016ae0-a43c-48e4-834b-bc499ba0b06f]
+module.data["cache-1"].cloudstack_instance.this: Refreshing state... [id=e72d8d2c-932a-46b8-b57a-3f38ffbe15c0]
+module.data["db-2"].cloudstack_instance.this: Refreshing state... [id=6b096d91-768c-4f43-980b-990accd295e7]
+module.data["db-1"].cloudstack_instance.this: Refreshing state... [id=54f0ca68-869f-4996-bf1f-012c8442c8b1]
+cloudstack_port_forward.ssh: Refreshing state... [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_loadbalancer_rule.http: Refreshing state... [id=2e804db7-b2f3-48ca-a82c-cd9e69d6c9b4]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # cloudstack_network_acl_rule.egress_deny["ops"] will be replaced, as requested
+-/+ resource "cloudstack_network_acl_rule" "egress_deny" {
+      ~ id          = "bc18b8e2-5550-481b-a2f9-7fa79cad290e" -> (known after apply)
+        # (3 unchanged attributes hidden)
+
+      - rule {
+          - action       = "deny" -> null
+          - cidr_list    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [] -> null
+          - protocol     = "all" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "all" = "c97d5ec7-b6ff-4205-bce9-ca5c6e2dbe7b"
+            } -> null
+        }
+      + rule {
+          + action       = "deny"
+          + cidr_list    = [
+              + "0.0.0.0/0",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = []
+          + protocol     = "all"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+    }
+
+  # cloudstack_network_acl_rule.tier["ops"] will be updated in-place
+  ~ resource "cloudstack_network_acl_rule" "tier" {
+        id          = "bc18b8e2-5550-481b-a2f9-7fa79cad290e"
+        # (3 unchanged attributes hidden)
+
+      + rule {
+          + action       = "allow"
+          + cidr_list    = [
+              + "10.0.x.x/32",
+            ]
+          + icmp_code    = (known after apply)
+          + icmp_type    = (known after apply)
+          + ports        = [
+              + "80",
+            ]
+          + protocol     = "tcp"
+          + traffic_type = "egress"
+          + uuids        = (known after apply)
+        }
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 1 to add, 1 to change, 1 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to:
+<임시 경로>
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "<임시 경로>"

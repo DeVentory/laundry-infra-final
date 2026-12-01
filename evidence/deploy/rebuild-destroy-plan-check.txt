@@ -1,0 +1,37 @@
+Success! The configuration is valid.
+Plan: 0 to add, 0 to change, 24 to destroy.
+[PASS] P1 외부 인바운드는 /32만, 0.0.0.0/0 금지
+[PASS] P2 0.0.0.0/0 이그레스는 NTP(udp 123)만
+[PASS] P3 모든 VM expunge = true
+[PASS] P4 VM 합계 ≤ 16 vCPU · 32 GiB (계획 0 · 0)
+[PASS] P5 VPC = Redundant VPC offering
+[PASS] P6 web VM ≥ 2대 (계획 0)
+[PASS] P8 계층마다 이그레스 전체 거부 규칙
+[PASS] P7 DB VM · VPC 삭제/교체 금지(ALLOW_DESTROY=1일 때만)
+[WARN] P7w 삭제/교체 포함(확인 필요)
+    - 삭제: cloudstack_ipaddress.lb
+    - 삭제: cloudstack_ipaddress.ssh
+    - 삭제: cloudstack_loadbalancer_rule.http
+    - 삭제: cloudstack_network.tier["data"]
+    - 삭제: cloudstack_network.tier["ops"]
+    - 삭제: cloudstack_network.tier["web"]
+    - 삭제: cloudstack_network_acl.tier["data"]
+    - 삭제: cloudstack_network_acl.tier["ops"]
+    - 삭제: cloudstack_network_acl.tier["web"]
+    - 삭제: cloudstack_network_acl_rule.egress_deny["data"]
+    - 삭제: cloudstack_network_acl_rule.egress_deny["ops"]
+    - 삭제: cloudstack_network_acl_rule.egress_deny["web"]
+    - 삭제: cloudstack_network_acl_rule.tier["data"]
+    - 삭제: cloudstack_network_acl_rule.tier["ops"]
+    - 삭제: cloudstack_network_acl_rule.tier["web"]
+    - 삭제: cloudstack_port_forward.ssh
+    - 삭제: cloudstack_vpc.main
+    - 삭제: module.data["cache-1"].cloudstack_instance.this
+    - 삭제: module.data["db-1"].cloudstack_instance.this
+    - 삭제: module.data["db-2"].cloudstack_instance.this
+    - 삭제: module.ops["loadgen-1"].cloudstack_instance.this
+    - 삭제: module.ops["ops-1"].cloudstack_instance.this
+    - 삭제: module.web["web-1"].cloudstack_instance.this
+    - 삭제: module.web["web-2"].cloudstack_instance.this
+결과: FAIL 0 · WARN 1 · PASS 8
+정책 통과 → apply 가능: terraform apply -parallelism=1 tf.plan

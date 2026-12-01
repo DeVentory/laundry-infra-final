@@ -1,0 +1,186 @@
+cloudstack_vpc.main: Creating...
+cloudstack_vpc.main: Still creating... [00m10s elapsed]
+cloudstack_vpc.main: Still creating... [00m20s elapsed]
+cloudstack_vpc.main: Still creating... [00m30s elapsed]
+cloudstack_vpc.main: Still creating... [00m40s elapsed]
+cloudstack_vpc.main: Still creating... [00m50s elapsed]
+cloudstack_vpc.main: Still creating... [01m00s elapsed]
+cloudstack_vpc.main: Still creating... [01m10s elapsed]
+cloudstack_vpc.main: Still creating... [01m20s elapsed]
+cloudstack_vpc.main: Still creating... [01m30s elapsed]
+cloudstack_vpc.main: Still creating... [01m40s elapsed]
+cloudstack_vpc.main: Still creating... [01m50s elapsed]
+cloudstack_vpc.main: Still creating... [02m00s elapsed]
+cloudstack_vpc.main: Creation complete after 2m4s [id=b0e09264-eff7-40b2-ba26-af024c6b4912]
+cloudstack_network_acl.tier["data"]: Creating...
+cloudstack_network_acl.tier["web"]: Creating...
+cloudstack_network_acl.tier["ops"]: Creating...
+cloudstack_ipaddress.ssh: Creating...
+cloudstack_ipaddress.lb: Creating...
+cloudstack_network_acl.tier["ops"]: Creation complete after 0s [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network_acl.tier["data"]: Creation complete after 0s [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+cloudstack_network_acl.tier["web"]: Creation complete after 0s [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network.tier["data"]: Creating...
+cloudstack_network.tier["web"]: Creating...
+cloudstack_network.tier["ops"]: Creating...
+cloudstack_network_acl_rule.tier["web"]: Creating...
+cloudstack_network_acl_rule.tier["ops"]: Creating...
+cloudstack_network_acl_rule.tier["data"]: Creating...
+cloudstack_ipaddress.ssh: Creation complete after 0s [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_ipaddress.lb: Creation complete after 0s [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_network.tier["web"]: Creation complete after 1s [id=65ea61e8-732a-424b-8c10-62823f709d60]
+cloudstack_network.tier["data"]: Creation complete after 1s [id=3ea4d877-b068-4c0d-aeba-e49b703d5e60]
+cloudstack_network_acl_rule.tier["ops"]: Creation complete after 3s [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network_acl_rule.tier["web"]: Creation complete after 3s [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl_rule.tier["data"]: Creation complete after 4s [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+module.web["web-1"].cloudstack_instance.this: Creating...
+module.web["web-2"].cloudstack_instance.this: Creating...
+module.data["db-2"].cloudstack_instance.this: Creating...
+module.data["db-1"].cloudstack_instance.this: Creating...
+module.data["cache-1"].cloudstack_instance.this: Creating...
+cloudstack_network.tier["ops"]: Creation complete after 6s [id=81288081-c713-4623-a769-b8e57c464f8b]
+module.ops["loadgen-1"].cloudstack_instance.this: Creating...
+module.ops["ops-1"].cloudstack_instance.this: Creating...
+module.web["web-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m40s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m50s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [01m00s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [01m10s elapsed]
+module.web["web-1"].cloudstack_instance.this: Creation complete after 1m20s [id=7952ba9e-a6f0-4c59-b689-36b1d2ab7170]
+module.data["db-1"].cloudstack_instance.this: Still creating... [01m20s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [01m20s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [01m20s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [01m20s elapsed]
+module.web["web-2"].cloudstack_instance.this: Creation complete after 1m20s [id=2596253d-2ee7-4131-9af4-891ff93588fc]
+cloudstack_loadbalancer_rule.http: Creating...
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [01m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [01m20s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [01m30s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [01m30s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [01m30s elapsed]
+cloudstack_loadbalancer_rule.http: Still creating... [00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [01m30s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [01m30s elapsed]
+cloudstack_loadbalancer_rule.http: Creation complete after 16s [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1]
+module.data["db-2"].cloudstack_instance.this: Still creating... [01m40s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [01m40s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [01m40s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [01m40s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [01m40s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [01m50s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [01m50s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [01m50s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [01m50s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [01m50s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [02m00s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [02m00s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [02m00s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [02m00s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [02m00s elapsed]
+module.data["db-2"].cloudstack_instance.this: Creation complete after 2m2s [id=8966baf6-3275-4d02-921a-880d7d22c617]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [02m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [02m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [02m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [02m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Creation complete after 2m17s [id=216e7624-c3a8-4d8b-b272-702b373b4379]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [02m20s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [02m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [02m20s elapsed]
+
+Interrupt received.
+Please wait for Terraform to exit or data loss may occur.
+Gracefully shutting down...
+
+Stopping operation...
+
+Error: execution halted
+
+
+Error: execution halted
+
+
+Error: execution halted
+
+
+Error: execution halted
+
+
+Error: execution halted
+
+
+Error: execution halted
+
+
+Error: Plugin did not respond
+
+  with module.ops["ops-1"].cloudstack_instance.this,
+  on modules/vm/main.tf line 2, in resource "cloudstack_instance" "this":
+   2: resource "cloudstack_instance" "this" {
+
+The plugin encountered an error, and failed to respond to the
+plugin.(*GRPCProvider).ApplyResourceChange call. The plugin logs may contain
+more details.
+
+Error: Plugin did not respond
+
+  with module.ops["loadgen-1"].cloudstack_instance.this,
+  on modules/vm/main.tf line 2, in resource "cloudstack_instance" "this":
+   2: resource "cloudstack_instance" "this" {
+
+The plugin encountered an error, and failed to respond to the
+plugin.(*GRPCProvider).ApplyResourceChange call. The plugin logs may contain
+more details.
+
+Error: Plugin did not respond
+
+  with module.data["cache-1"].cloudstack_instance.this,
+  on modules/vm/main.tf line 2, in resource "cloudstack_instance" "this":
+   2: resource "cloudstack_instance" "this" {
+
+The plugin encountered an error, and failed to respond to the
+plugin.(*GRPCProvider).ApplyResourceChange call. The plugin logs may contain
+more details.

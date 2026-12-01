@@ -1,0 +1,10 @@
+metadata:
+  id: "CKV2_LAUNDRY_2"
+  name: "VPC는 가상 라우터 이중화 오퍼링(Redundant)을 써야 한다"
+  category: "GENERAL_SECURITY"
+definition:
+  cond_type: attribute
+  resource_types: ["cloudstack_vpc"]
+  attribute: "vpc_offering"
+  operator: contains
+  value: "Redundant"

@@ -1,0 +1,12 @@
+Success! The configuration is valid.
+Plan: 3 to add, 0 to change, 0 to destroy.
+[PASS] P1 외부 인바운드는 /32만, 0.0.0.0/0 금지
+[PASS] P2 0.0.0.0/0 이그레스는 NTP(udp 123)만
+[PASS] P3 모든 VM expunge = true
+[PASS] P4 VM 합계 ≤ 16 vCPU · 32 GiB (계획 10 · 20)
+[PASS] P5 VPC = Redundant VPC offering
+[PASS] P6 web VM ≥ 2대 (계획 2)
+[PASS] P8 계층마다 이그레스 전체 거부 규칙
+[PASS] P7 DB VM · VPC 삭제/교체 금지(ALLOW_DESTROY=1일 때만)
+결과: FAIL 0 · WARN 0 · PASS 8
+정책 통과 → apply 가능: terraform apply -parallelism=1 tf.plan

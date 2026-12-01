@@ -1,0 +1,4 @@
+#!/bin/sh
+# 커밋 전에 스테이징된 변경에서 비밀 값을 찾으면 커밋을 막는다(S4 개선, 12/01)
+# 설치: git config core.hooksPath .githooks
+exec gitleaks git --pre-commit --staged --redact --no-banner

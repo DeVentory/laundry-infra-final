@@ -1,0 +1,21 @@
+# checkov 3.4.11 사용자 정책(policies/checkov) · 최종 코드 · 2026-12-01 11:59:35
+terraform scan results:
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+Check: CKV2_LAUNDRY_2: "VPC는 가상 라우터 이중화 오퍼링(Redundant)을 써야 한다"
+	PASSED for resource: cloudstack_vpc.main
+	File: /network.tf:3-9
+Check: CKV2_LAUNDRY_3: "포트포워딩으로 외부에 22번을 그대로 열지 않는다"
+	PASSED for resource: cloudstack_port_forward.ssh
+	File: /network.tf:111-120
+Check: CKV2_LAUNDRY_1: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+	PASSED for resource: module.data.cloudstack_instance.this
+	File: /modules/vm/main.tf:2-19
+Check: CKV2_LAUNDRY_1: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+	PASSED for resource: module.web.cloudstack_instance.this
+	File: /modules/vm/main.tf:2-19
+Check: CKV2_LAUNDRY_1: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+	PASSED for resource: module.ops.cloudstack_instance.this
+	File: /modules/vm/main.tf:2-19
+
+# 기본 규칙(전체): CloudStack 리소스용 규칙이 없어 결과 없음
+(검사 대상 규칙 0개 — 출력 없음)

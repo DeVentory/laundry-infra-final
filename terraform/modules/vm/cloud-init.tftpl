@@ -1,0 +1,30 @@
+#cloud-config
+# 역할: ${role}
+# 1) MTU: VPC 경로 MTU가 ${mtu}라 매 부팅마다 낮춘다(패키지 설치보다 먼저).
+bootcmd:
+  - [ sh, -c, 'for i in /sys/class/net/*; do n=$(basename "$i"); [ "$n" = lo ] || ip link set dev "$n" mtu ${mtu}; done' ]
+# 2) apt 미러: 내부 미러로 고정해 외부 HTTP 이그레스 없이 설치한다.
+apt:
+  primary:
+    - arches: [default]
+      uri: ${apt_mirror}
+  security:
+    - arches: [default]
+      uri: ${apt_mirror}
+# 3) 접속: SSH 키만 허용
+ssh_pwauth: false
+ssh_authorized_keys:
+%{ for k in ssh_public_keys ~}
+  - ${k}
+%{ endfor ~}
+package_update: true
+packages:
+  - prometheus-node-exporter
+%{ for p in packages ~}
+  - ${p}
+%{ endfor ~}
+write_files:
+  - path: /etc/laundry-role
+    permissions: '0644'
+    content: |
+      ${role}

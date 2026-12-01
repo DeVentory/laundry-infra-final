@@ -1,0 +1,79 @@
+cloudstack_vpc.main: Creating...
+cloudstack_vpc.main: Still creating... [00m10s elapsed]
+cloudstack_vpc.main: Still creating... [00m20s elapsed]
+cloudstack_vpc.main: Still creating... [00m30s elapsed]
+cloudstack_vpc.main: Still creating... [00m40s elapsed]
+cloudstack_vpc.main: Still creating... [00m50s elapsed]
+cloudstack_vpc.main: Still creating... [01m00s elapsed]
+cloudstack_vpc.main: Creation complete after 1m7s [id=e25f9d2f-d0ff-428c-ab38-c17ef980f367]
+cloudstack_ipaddress.lb: Creating...
+cloudstack_ipaddress.lb: Creation complete after 1s [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_ipaddress.ssh: Creating...
+cloudstack_ipaddress.ssh: Creation complete after 0s [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_network_acl.tier["data"]: Creating...
+cloudstack_network_acl.tier["data"]: Creation complete after 0s [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+cloudstack_network_acl.tier["ops"]: Creating...
+cloudstack_network_acl.tier["ops"]: Creation complete after 1s [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl.tier["web"]: Creating...
+cloudstack_network_acl.tier["web"]: Creation complete after 0s [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl_rule.tier["ops"]: Creating...
+cloudstack_network_acl_rule.tier["ops"]: Creation complete after 2s [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.tier["web"]: Creating...
+cloudstack_network_acl_rule.tier["web"]: Creation complete after 3s [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network.tier["ops"]: Creating...
+cloudstack_network.tier["ops"]: Creation complete after 1s [id=ce931f12-cf4d-4310-9cd8-d89027e8598d]
+cloudstack_network.tier["data"]: Creating...
+cloudstack_network.tier["data"]: Creation complete after 0s [id=a7fd3d98-955b-4f20-baf5-8f0a22321f42]
+cloudstack_network.tier["web"]: Creating...
+cloudstack_network.tier["web"]: Creation complete after 1s [id=5814eca4-077c-46b5-8a44-d4c2f902c486]
+cloudstack_network_acl_rule.tier["data"]: Creating...
+cloudstack_network_acl_rule.tier["data"]: Creation complete after 3s [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+module.web["web-2"].cloudstack_instance.this: Creating...
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.web["web-2"].cloudstack_instance.this: Creation complete after 30s [id=cfa3039d-1143-4472-9924-9c0b8661f684]
+module.web["web-1"].cloudstack_instance.this: Creating...
+module.web["web-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.web["web-1"].cloudstack_instance.this: Creation complete after 11s [id=c0532389-5223-493f-bc66-5864a7b0b4f5]
+module.ops["loadgen-1"].cloudstack_instance.this: Creating...
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Creation complete after 29s [id=49016ae0-a43c-48e4-834b-bc499ba0b06f]
+module.ops["ops-1"].cloudstack_instance.this: Creating...
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Creation complete after 16s [id=1e5f3479-6de1-4921-b76e-8b613413f06b]
+module.data["db-2"].cloudstack_instance.this: Creating...
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.data["db-2"].cloudstack_instance.this: Still creating... [00m30s elapsed]
+module.data["db-2"].cloudstack_instance.this: Creation complete after 38s [id=6b096d91-768c-4f43-980b-990accd295e7]
+module.data["db-1"].cloudstack_instance.this: Creating...
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.data["db-1"].cloudstack_instance.this: Creation complete after 22s [id=54f0ca68-869f-4996-bf1f-012c8442c8b1]
+module.data["cache-1"].cloudstack_instance.this: Creating...
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Creation complete after 16s [id=e72d8d2c-932a-46b8-b57a-3f38ffbe15c0]
+cloudstack_port_forward.ssh: Creating...
+cloudstack_port_forward.ssh: Still creating... [00m10s elapsed]
+cloudstack_port_forward.ssh: Creation complete after 12s [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_loadbalancer_rule.http: Creating...
+cloudstack_loadbalancer_rule.http: Still creating... [00m10s elapsed]
+cloudstack_loadbalancer_rule.http: Creation complete after 11s [id=2e804db7-b2f3-48ca-a82c-cd9e69d6c9b4]
+
+Apply complete! Resources: 21 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+private_ips = {
+  "cache-1" = "192.168.20.x"
+  "db-1" = "192.168.20.x"
+  "db-2" = "192.168.20.x"
+  "loadgen-1" = "192.168.30.x"
+  "ops-1" = "192.168.30.x"
+  "web-1" = "192.168.10.x"
+  "web-2" = "192.168.10.x"
+}
+service_url = "http://10.0.x.x/"
+ssh_command = "ssh -p 2222 ubuntu@10.0.x.x"
+vpc_id = "e25f9d2f-d0ff-428c-ab38-c17ef980f367"

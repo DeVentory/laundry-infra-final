@@ -1,0 +1,483 @@
+data.cloudstack_zone.this: Reading...
+data.cloudstack_zone.this: Read complete after 0s [id=7b9de49f-6879-4b4e-8c0c-13f7ff0a86d4]
+data.cloudstack_template.ubuntu: Reading...
+data.cloudstack_template.ubuntu: Read complete after 0s [id=5e526193-3f7d-4929-bf6b-bc3360f2a3d8]
+cloudstack_vpc.main: Refreshing state... [id=b0e09264-eff7-40b2-ba26-af024c6b4912]
+cloudstack_ipaddress.lb: Refreshing state... [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_network_acl.tier["data"]: Refreshing state... [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+cloudstack_network_acl.tier["ops"]: Refreshing state... [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network_acl.tier["web"]: Refreshing state... [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl_rule.tier["web"]: Refreshing state... [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl_rule.tier["data"]: Refreshing state... [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+cloudstack_network_acl_rule.tier["ops"]: Refreshing state... [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network.tier["data"]: Refreshing state... [id=3ea4d877-b068-4c0d-aeba-e49b703d5e60]
+cloudstack_network.tier["ops"]: Refreshing state... [id=81288081-c713-4623-a769-b8e57c464f8b]
+cloudstack_network.tier["web"]: Refreshing state... [id=65ea61e8-732a-424b-8c10-62823f709d60]
+module.ops["ops-1"].cloudstack_instance.this: Refreshing state... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31]
+module.web["web-2"].cloudstack_instance.this: Refreshing state... [id=2596253d-2ee7-4131-9af4-891ff93588fc]
+module.web["web-1"].cloudstack_instance.this: Refreshing state... [id=7952ba9e-a6f0-4c59-b689-36b1d2ab7170]
+cloudstack_loadbalancer_rule.http: Refreshing state... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # cloudstack_ipaddress.lb will be destroyed
+  - resource "cloudstack_ipaddress" "lb" {
+      - id            = "5f8d8e64-8c79-4336-a207-103bfee4120c" -> null
+      - ip_address    = "10.0.x.x" -> null
+      - is_portable   = false -> null
+      - is_source_nat = false -> null
+      - tags          = {} -> null
+      - vpc_id        = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+      - zone          = "DKU" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # cloudstack_loadbalancer_rule.http will be destroyed
+  - resource "cloudstack_loadbalancer_rule" "http" {
+      - algorithm     = "roundrobin" -> null
+      - id            = "ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1" -> null
+      - ip_address_id = "5f8d8e64-8c79-4336-a207-103bfee4120c" -> null
+      - member_ids    = [
+          - "2596253d-2ee7-4131-9af4-891ff93588fc",
+          - "7952ba9e-a6f0-4c59-b689-36b1d2ab7170",
+        ] -> null
+      - name          = "lb-http-<학번>" -> null
+      - network_id    = "65ea61e8-732a-424b-8c10-62823f709d60" -> null
+      - private_port  = 80 -> null
+      - protocol      = "tcp" -> null
+      - public_port   = 80 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # cloudstack_network.tier["data"] will be destroyed
+  - resource "cloudstack_network" "tier" {
+      - acl_id           = "fcad3adb-30ad-4885-825c-c3b4ff2969bf" -> null
+      - cidr             = "192.168.20.0/24" -> null
+      - display_text     = "data tier" -> null
+      - gateway          = "192.168.20.x" -> null
+      - id               = "3ea4d877-b068-4c0d-aeba-e49b703d5e60" -> null
+      - name             = "tier-data-<학번>" -> null
+      - network_domain   = "cs216dku.kloud.internal" -> null
+      - network_offering = "DefaultIsolatedNetworkOfferingForVpcNetworksNoLB" -> null
+      - tags             = {} -> null
+      - vpc_id           = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+      - zone             = "DKU" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # cloudstack_network.tier["ops"] will be destroyed
+  - resource "cloudstack_network" "tier" {
+      - acl_id           = "b709ed98-d93f-4050-8299-cbd097028072" -> null
+      - cidr             = "192.168.30.0/24" -> null
+      - display_text     = "ops tier" -> null
+      - gateway          = "192.168.30.x" -> null
+      - id               = "81288081-c713-4623-a769-b8e57c464f8b" -> null
+      - name             = "tier-ops-<학번>" -> null
+      - network_domain   = "cs216dku.kloud.internal" -> null
+      - network_offering = "DefaultIsolatedNetworkOfferingForVpcNetworksNoLB" -> null
+      - tags             = {} -> null
+      - vpc_id           = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+      - zone             = "DKU" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # cloudstack_network.tier["web"] will be destroyed
+  - resource "cloudstack_network" "tier" {
+      - acl_id           = "e59042d0-fd8e-4e8b-870e-eec96ef22b89" -> null
+      - cidr             = "192.168.10.0/24" -> null
+      - display_text     = "web tier" -> null
+      - gateway          = "192.168.10.x" -> null
+      - id               = "65ea61e8-732a-424b-8c10-62823f709d60" -> null
+      - name             = "tier-web-<학번>" -> null
+      - network_domain   = "cs216dku.kloud.internal" -> null
+      - network_offering = "DefaultIsolatedNetworkOfferingForVpcNetworks" -> null
+      - tags             = {} -> null
+      - vpc_id           = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+      - zone             = "DKU" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # cloudstack_network_acl.tier["data"] will be destroyed
+  - resource "cloudstack_network_acl" "tier" {
+      - description = "data tier" -> null
+      - id          = "fcad3adb-30ad-4885-825c-c3b4ff2969bf" -> null
+      - name        = "acl-data-<학번>" -> null
+      - vpc_id      = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+    }
+
+  # cloudstack_network_acl.tier["ops"] will be destroyed
+  - resource "cloudstack_network_acl" "tier" {
+      - description = "ops tier" -> null
+      - id          = "b709ed98-d93f-4050-8299-cbd097028072" -> null
+      - name        = "acl-ops-<학번>" -> null
+      - vpc_id      = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+    }
+
+  # cloudstack_network_acl.tier["web"] will be destroyed
+  - resource "cloudstack_network_acl" "tier" {
+      - description = "web tier" -> null
+      - id          = "e59042d0-fd8e-4e8b-870e-eec96ef22b89" -> null
+      - name        = "acl-web-<학번>" -> null
+      - vpc_id      = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+    }
+
+  # cloudstack_network_acl_rule.tier["data"] will be destroyed
+  - resource "cloudstack_network_acl_rule" "tier" {
+      - acl_id      = "fcad3adb-30ad-4885-825c-c3b4ff2969bf" -> null
+      - id          = "fcad3adb-30ad-4885-825c-c3b4ff2969bf" -> null
+      - managed     = false -> null
+      - parallelism = 2 -> null
+
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "123",
+            ] -> null
+          - protocol     = "udp" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "123" = "ee38024a-6aaf-437a-84d4-7eeddb7679ca"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "10.0.x.x/32",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "80",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "80" = "2fabbe61-d705-40b2-96e6-dd08afca8d3a"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.0.0/16",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [] -> null
+          - protocol     = "all" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "all" = "a26a8149-995e-4043-bed0-e37179415fac"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.10.0/24",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "5432",
+              - "6379",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "ingress" -> null
+          - uuids        = {
+              - "5432" = "134edc77-2bc7-4de3-a2a3-829050dcdf2d"
+              - "6379" = "849172c7-1adf-4b9e-924f-89f76b384028"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.20.0/24",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "5432",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "ingress" -> null
+          - uuids        = {
+              - "5432" = "f9a28b1a-6a30-456f-ad12-bb8fd42f1a56"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.30.0/24",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "22",
+              - "5432",
+              - "9100",
+              - "9187",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "ingress" -> null
+          - uuids        = {
+              - "22"   = "efc30c8b-a8fc-4c27-bdef-856e8a5198c1"
+              - "5432" = "71468b67-1abe-4b7e-94ca-55e398e96311"
+              - "9100" = "27f86256-569a-4af7-b1b1-864768ea0b8d"
+              - "9187" = "97b78391-6654-44c0-982c-279af5d74a53"
+            } -> null
+        }
+    }
+
+  # cloudstack_network_acl_rule.tier["ops"] will be destroyed
+  - resource "cloudstack_network_acl_rule" "tier" {
+      - acl_id      = "b709ed98-d93f-4050-8299-cbd097028072" -> null
+      - id          = "b709ed98-d93f-4050-8299-cbd097028072" -> null
+      - managed     = false -> null
+      - parallelism = 2 -> null
+
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "123",
+            ] -> null
+          - protocol     = "udp" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "123" = "e0cc4713-4ddb-4c57-94f4-acaeb6904065"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "10.0.x.x/32",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "22",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "ingress" -> null
+          - uuids        = {
+              - "22" = "930d3932-c1c0-462f-968c-aa7ea32b2a89"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "10.0.x.x/32",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "80",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "80" = "cb9552df-f150-4ff3-8fc6-7a7c54291c04"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.0.0/16",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [] -> null
+          - protocol     = "all" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "all" = "f3a8e387-afcc-4b1e-a001-1d329243e190"
+            } -> null
+        }
+    }
+
+  # cloudstack_network_acl_rule.tier["web"] will be destroyed
+  - resource "cloudstack_network_acl_rule" "tier" {
+      - acl_id      = "e59042d0-fd8e-4e8b-870e-eec96ef22b89" -> null
+      - id          = "e59042d0-fd8e-4e8b-870e-eec96ef22b89" -> null
+      - managed     = false -> null
+      - parallelism = 2 -> null
+
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "123",
+            ] -> null
+          - protocol     = "udp" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "123" = "d5846cb3-62c1-48bf-9f3b-21b15d4a7397"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "10.0.x.x/32",
+              - "192.168.0.0/16",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "80",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "ingress" -> null
+          - uuids        = {
+              - "80" = "ab88c367-1cd0-4eb6-85f1-c62c9f7da4d0"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "10.0.x.x/32",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "80",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "80" = "0c74e778-5fb6-42c6-ab2d-d39706e71783"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.0.0/16",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [] -> null
+          - protocol     = "all" -> null
+          - traffic_type = "egress" -> null
+          - uuids        = {
+              - "all" = "a8b359c8-b392-45f3-9c29-5a4c79e52348"
+            } -> null
+        }
+      - rule {
+          - action       = "allow" -> null
+          - cidr_list    = [
+              - "192.168.30.0/24",
+            ] -> null
+          - icmp_code    = 0 -> null
+          - icmp_type    = 0 -> null
+          - ports        = [
+              - "22",
+              - "9100",
+            ] -> null
+          - protocol     = "tcp" -> null
+          - traffic_type = "ingress" -> null
+          - uuids        = {
+              - "22"   = "6358ae59-4310-4882-9b7a-cdce8e96b80e"
+              - "9100" = "0369f089-d238-4531-a210-2a05afa4d088"
+            } -> null
+        }
+    }
+
+  # cloudstack_vpc.main will be destroyed
+  - resource "cloudstack_vpc" "main" {
+      - cidr           = "192.168.0.0/16" -> null
+      - display_text   = "laundry reservation" -> null
+      - id             = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+      - name           = "vpc-<학번>" -> null
+      - network_domain = "cs216dku.kloud.internal" -> null
+      - source_nat_ip  = "10.0.x.x" -> null
+      - tags           = {} -> null
+      - vpc_offering   = "Redundant VPC offering" -> null
+      - zone           = "DKU" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # module.ops["ops-1"].cloudstack_instance.this will be destroyed
+  - resource "cloudstack_instance" "this" {
+      - display_name     = "ops-1-<학번>" -> null
+      - expunge          = true -> null
+      - id               = "fc6f9a33-3eca-4230-b087-36e651d8cb31" -> null
+      - ip_address       = "192.168.30.x" -> null
+      - name             = "ops-1-<학번>" -> null
+      - network_id       = "81288081-c713-4623-a769-b8e57c464f8b" -> null
+      - root_disk_size   = 20 -> null
+      - service_offering = "Small" -> null
+      - start_vm         = true -> null
+      - tags             = {} -> null
+      - template         = "5e526193-3f7d-4929-bf6b-bc3360f2a3d8" -> null
+      - uefi             = false -> null
+      - user_data        = "1305420fa9159d70aa649c0c12d1889efdee4d5c" -> null
+      - zone             = "DKU" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # module.web["web-1"].cloudstack_instance.this will be destroyed
+  - resource "cloudstack_instance" "this" {
+      - display_name     = "web-1-<학번>" -> null
+      - expunge          = true -> null
+      - id               = "7952ba9e-a6f0-4c59-b689-36b1d2ab7170" -> null
+      - ip_address       = "192.168.10.x" -> null
+      - name             = "web-1-<학번>" -> null
+      - network_id       = "65ea61e8-732a-424b-8c10-62823f709d60" -> null
+      - root_disk_size   = 20 -> null
+      - service_offering = "Small" -> null
+      - start_vm         = true -> null
+      - tags             = {} -> null
+      - template         = "5e526193-3f7d-4929-bf6b-bc3360f2a3d8" -> null
+      - uefi             = false -> null
+      - user_data        = "9692c689dbf68cc758da33d6fc0b2311c6488cd5" -> null
+      - zone             = "DKU" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # module.web["web-2"].cloudstack_instance.this will be destroyed
+  - resource "cloudstack_instance" "this" {
+      - display_name     = "web-2-<학번>" -> null
+      - expunge          = true -> null
+      - id               = "2596253d-2ee7-4131-9af4-891ff93588fc" -> null
+      - ip_address       = "192.168.10.x" -> null
+      - name             = "web-2-<학번>" -> null
+      - network_id       = "65ea61e8-732a-424b-8c10-62823f709d60" -> null
+      - root_disk_size   = 20 -> null
+      - service_offering = "Small" -> null
+      - start_vm         = true -> null
+      - tags             = {} -> null
+      - template         = "5e526193-3f7d-4929-bf6b-bc3360f2a3d8" -> null
+      - uefi             = false -> null
+      - user_data        = "9692c689dbf68cc758da33d6fc0b2311c6488cd5" -> null
+      - zone             = "DKU" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 0 to change, 15 to destroy.
+
+Changes to Outputs:
+  - service_url = "http://10.0.x.x/" -> null
+  - vpc_id      = "b0e09264-eff7-40b2-ba26-af024c6b4912" -> null
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to:
+<임시 경로>
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "<임시 경로>"

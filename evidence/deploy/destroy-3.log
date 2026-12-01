@@ -1,0 +1,38 @@
+module.ops["ops-1"].cloudstack_instance.this: Destroying... [id=fc6f9a33-3eca-4230-b087-36e651d8cb31]
+module.ops["ops-1"].cloudstack_instance.this: Destruction complete after 4s
+cloudstack_loadbalancer_rule.http: Destroying... [id=ae8a0c89-f3e9-4004-aa00-1a5e4233f4e1]
+cloudstack_loadbalancer_rule.http: Destruction complete after 6s
+cloudstack_ipaddress.lb: Destroying... [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_ipaddress.lb: Destruction complete after 0s
+module.web["web-2"].cloudstack_instance.this: Destroying... [id=2596253d-2ee7-4131-9af4-891ff93588fc]
+module.web["web-2"].cloudstack_instance.this: Still destroying... [id=2596253d-2ee7-4131-9af4-891ff93588fc, 00m10s elapsed]
+module.web["web-2"].cloudstack_instance.this: Destruction complete after 11s
+module.web["web-1"].cloudstack_instance.this: Destroying... [id=7952ba9e-a6f0-4c59-b689-36b1d2ab7170]
+module.web["web-1"].cloudstack_instance.this: Still destroying... [id=7952ba9e-a6f0-4c59-b689-36b1d2ab7170, 00m10s elapsed]
+module.web["web-1"].cloudstack_instance.this: Destruction complete after 16s
+cloudstack_network.tier["ops"]: Destroying... [id=81288081-c713-4623-a769-b8e57c464f8b]
+cloudstack_network.tier["ops"]: Still destroying... [id=81288081-c713-4623-a769-b8e57c464f8b, 00m10s elapsed]
+cloudstack_network.tier["ops"]: Destruction complete after 10s
+cloudstack_network.tier["web"]: Destroying... [id=65ea61e8-732a-424b-8c10-62823f709d60]
+cloudstack_network.tier["web"]: Still destroying... [id=65ea61e8-732a-424b-8c10-62823f709d60, 00m10s elapsed]
+cloudstack_network.tier["web"]: Destruction complete after 16s
+cloudstack_network_acl_rule.tier["web"]: Destroying... [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl_rule.tier["web"]: Destruction complete after 2s
+cloudstack_network.tier["data"]: Destroying... [id=3ea4d877-b068-4c0d-aeba-e49b703d5e60]
+cloudstack_network.tier["data"]: Still destroying... [id=3ea4d877-b068-4c0d-aeba-e49b703d5e60, 00m10s elapsed]
+cloudstack_network.tier["data"]: Destruction complete after 16s
+cloudstack_network_acl_rule.tier["data"]: Destroying... [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+cloudstack_network_acl_rule.tier["data"]: Destruction complete after 3s
+cloudstack_network_acl_rule.tier["ops"]: Destroying... [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network_acl_rule.tier["ops"]: Destruction complete after 3s
+cloudstack_network_acl.tier["ops"]: Destroying... [id=b709ed98-d93f-4050-8299-cbd097028072]
+cloudstack_network_acl.tier["ops"]: Destruction complete after 0s
+cloudstack_network_acl.tier["web"]: Destroying... [id=e59042d0-fd8e-4e8b-870e-eec96ef22b89]
+cloudstack_network_acl.tier["web"]: Destruction complete after 0s
+cloudstack_network_acl.tier["data"]: Destroying... [id=fcad3adb-30ad-4885-825c-c3b4ff2969bf]
+cloudstack_network_acl.tier["data"]: Destruction complete after 0s
+cloudstack_vpc.main: Destroying... [id=b0e09264-eff7-40b2-ba26-af024c6b4912]
+cloudstack_vpc.main: Still destroying... [id=b0e09264-eff7-40b2-ba26-af024c6b4912, 00m10s elapsed]
+cloudstack_vpc.main: Destruction complete after 11s
+
+Apply complete! Resources: 0 added, 0 changed, 15 destroyed.

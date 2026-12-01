@@ -1,0 +1,5 @@
+12:50:00 UTC probe_success= 1
+12:51:00 UTC probe_success= 0
+12:51:15 UTC probe_success= 1
+12:57:15 UTC probe_success= 0
+마지막 13:01:45 0

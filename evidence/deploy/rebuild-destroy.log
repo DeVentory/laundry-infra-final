@@ -1,0 +1,70 @@
+cloudstack_network_acl_rule.egress_deny["data"]: Destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+cloudstack_network_acl_rule.egress_deny["data"]: Destruction complete after 7s
+module.data["db-1"].cloudstack_instance.this: Destroying... [id=54f0ca68-869f-4996-bf1f-012c8442c8b1]
+module.data["db-1"].cloudstack_instance.this: Still destroying... [id=54f0ca68-869f-4996-bf1f-012c8442c8b1, 00m10s elapsed]
+module.data["db-1"].cloudstack_instance.this: Destruction complete after 16s
+cloudstack_network_acl_rule.egress_deny["web"]: Destroying... [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl_rule.egress_deny["web"]: Destruction complete after 7s
+cloudstack_loadbalancer_rule.http: Destroying... [id=2e804db7-b2f3-48ca-a82c-cd9e69d6c9b4]
+cloudstack_loadbalancer_rule.http: Still destroying... [id=2e804db7-b2f3-48ca-a82c-cd9e69d6c9b4, 00m10s elapsed]
+cloudstack_loadbalancer_rule.http: Destruction complete after 11s
+module.data["db-2"].cloudstack_instance.this: Destroying... [id=6b096d91-768c-4f43-980b-990accd295e7]
+module.data["db-2"].cloudstack_instance.this: Still destroying... [id=6b096d91-768c-4f43-980b-990accd295e7, 00m10s elapsed]
+module.data["db-2"].cloudstack_instance.this: Destruction complete after 16s
+module.data["cache-1"].cloudstack_instance.this: Destroying... [id=e72d8d2c-932a-46b8-b57a-3f38ffbe15c0]
+module.data["cache-1"].cloudstack_instance.this: Still destroying... [id=e72d8d2c-932a-46b8-b57a-3f38ffbe15c0, 00m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Destruction complete after 15s
+cloudstack_port_forward.ssh: Destroying... [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_port_forward.ssh: Destruction complete after 7s
+cloudstack_network_acl_rule.egress_deny["ops"]: Destroying... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.egress_deny["ops"]: Destruction complete after 3s
+module.web["web-2"].cloudstack_instance.this: Destroying... [id=cfa3039d-1143-4472-9924-9c0b8661f684]
+module.web["web-2"].cloudstack_instance.this: Still destroying... [id=cfa3039d-1143-4472-9924-9c0b8661f684, 00m10s elapsed]
+module.web["web-2"].cloudstack_instance.this: Still destroying... [id=cfa3039d-1143-4472-9924-9c0b8661f684, 00m20s elapsed]
+module.web["web-2"].cloudstack_instance.this: Destruction complete after 29s
+module.web["web-1"].cloudstack_instance.this: Destroying... [id=c0532389-5223-493f-bc66-5864a7b0b4f5]
+module.web["web-1"].cloudstack_instance.this: Still destroying... [id=c0532389-5223-493f-bc66-5864a7b0b4f5, 00m10s elapsed]
+module.web["web-1"].cloudstack_instance.this: Still destroying... [id=c0532389-5223-493f-bc66-5864a7b0b4f5, 00m20s elapsed]
+module.web["web-1"].cloudstack_instance.this: Destruction complete after 21s
+cloudstack_ipaddress.ssh: Destroying... [id=282fae55-844b-4487-9af1-2f191fb93d8d]
+cloudstack_ipaddress.ssh: Destruction complete after 0s
+module.ops["loadgen-1"].cloudstack_instance.this: Destroying... [id=49016ae0-a43c-48e4-834b-bc499ba0b06f]
+module.ops["loadgen-1"].cloudstack_instance.this: Still destroying... [id=49016ae0-a43c-48e4-834b-bc499ba0b06f, 00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still destroying... [id=49016ae0-a43c-48e4-834b-bc499ba0b06f, 00m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Destruction complete after 22s
+module.ops["ops-1"].cloudstack_instance.this: Destroying... [id=1e5f3479-6de1-4921-b76e-8b613413f06b]
+module.ops["ops-1"].cloudstack_instance.this: Still destroying... [id=1e5f3479-6de1-4921-b76e-8b613413f06b, 00m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still destroying... [id=1e5f3479-6de1-4921-b76e-8b613413f06b, 00m20s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Destruction complete after 21s
+cloudstack_network.tier["web"]: Destroying... [id=5814eca4-077c-46b5-8a44-d4c2f902c486]
+cloudstack_network.tier["web"]: Still destroying... [id=5814eca4-077c-46b5-8a44-d4c2f902c486, 00m10s elapsed]
+cloudstack_network.tier["web"]: Destruction complete after 15s
+cloudstack_network_acl_rule.tier["web"]: Destroying... [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl_rule.tier["web"]: Destruction complete after 5s
+cloudstack_network_acl_rule.tier["data"]: Destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+cloudstack_network_acl_rule.tier["data"]: Still destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587, 00m10s elapsed]
+cloudstack_network_acl_rule.tier["data"]: Still destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587, 00m20s elapsed]
+cloudstack_network_acl_rule.tier["data"]: Still destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587, 00m30s elapsed]
+cloudstack_network_acl_rule.tier["data"]: Still destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587, 00m40s elapsed]
+cloudstack_network_acl_rule.tier["data"]: Destruction complete after 46s
+cloudstack_network.tier["ops"]: Destroying... [id=ce931f12-cf4d-4310-9cd8-d89027e8598d]
+cloudstack_network.tier["ops"]: Still destroying... [id=ce931f12-cf4d-4310-9cd8-d89027e8598d, 00m10s elapsed]
+cloudstack_network.tier["ops"]: Still destroying... [id=ce931f12-cf4d-4310-9cd8-d89027e8598d, 00m20s elapsed]
+cloudstack_network.tier["ops"]: Destruction complete after 21s
+cloudstack_network.tier["data"]: Destroying... [id=a7fd3d98-955b-4f20-baf5-8f0a22321f42]
+cloudstack_network.tier["data"]: Destruction complete after 6s
+cloudstack_network_acl_rule.tier["ops"]: Destroying... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.tier["ops"]: Destruction complete after 3s
+cloudstack_network_acl.tier["ops"]: Destroying... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl.tier["ops"]: Destruction complete after 1s
+cloudstack_network_acl.tier["data"]: Destroying... [id=c3698c7e-c61c-45d8-838e-89db8dbff587]
+cloudstack_network_acl.tier["data"]: Destruction complete after 1s
+cloudstack_network_acl.tier["web"]: Destroying... [id=e831e4a3-58f1-47a6-a0d9-0c11f149ab26]
+cloudstack_network_acl.tier["web"]: Destruction complete after 1s
+cloudstack_ipaddress.lb: Destroying... [id=5f8d8e64-8c79-4336-a207-103bfee4120c]
+cloudstack_ipaddress.lb: Destruction complete after 1s
+cloudstack_vpc.main: Destroying... [id=e25f9d2f-d0ff-428c-ab38-c17ef980f367]
+cloudstack_vpc.main: Still destroying... [id=e25f9d2f-d0ff-428c-ab38-c17ef980f367, 00m10s elapsed]
+cloudstack_vpc.main: Destruction complete after 11s
+
+Apply complete! Resources: 0 added, 0 changed, 24 destroyed.

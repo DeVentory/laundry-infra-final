@@ -1,0 +1,5 @@
+mode=off primary=db-2 2026-12-01T03:46:06Z
+lb-50 before: keyspace_hits:51231 keyspace_misses:87  xact_commit:9363
+lb-50 after:  keyspace_hits:51231 keyspace_misses:87  xact_commit:18557
+web1-800 before: keyspace_hits:51231 keyspace_misses:87  xact_commit:18566
+web1-800 after:  keyspace_hits:51231 keyspace_misses:87  xact_commit:66065

@@ -1,0 +1,26 @@
+module.data["cache-1"].cloudstack_instance.this: Creating...
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Creation complete after 23s [id=cc861f42-8966-4afc-ac1b-0abb046f65cb]
+module.ops["loadgen-1"].cloudstack_instance.this: Creating...
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Creation complete after 22s [id=edc6bb50-d7bc-4524-98e0-d335298856ba]
+module.ops["ops-1"].cloudstack_instance.this: Creating...
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Still creating... [00m20s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Creation complete after 23s [id=fc6f9a33-3eca-4230-b087-36e651d8cb31]
+cloudstack_port_forward.ssh: Creating...
+cloudstack_port_forward.ssh: Still creating... [00m10s elapsed]
+cloudstack_port_forward.ssh: Still creating... [00m20s elapsed]
+cloudstack_port_forward.ssh: Still creating... [00m30s elapsed]
+
+Error: 1 error occurred:
+	* Undefined error: {"errorcode":530,"errortext":"Failed to apply port forwarding rule"}
+
+
+
+  with cloudstack_port_forward.ssh,
+  on network.tf line 105, in resource "cloudstack_port_forward" "ssh":
+ 105: resource "cloudstack_port_forward" "ssh" {
+

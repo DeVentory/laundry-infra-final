@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 2,
+  "EndLine": 2,
+  "StartColumn": 2,
+  "EndColumn": 45,
+  "Match": "DB_PASSWORD=REDACTED",
+  "Secret": "REDACTED",
+  "File": "config/app.env.local",
+  "SymlinkFile": "",
+  "Commit": "ffe2a4c83b975a824d031a5b400c7eb46cfbc77b",
+  "Entropy": 4.66391,
+  "Author": "s4-sim",
+  "Email": "s4-sim@example.invalid",
+  "Date": "2026-12-01T01:27:50Z",
+  "Message": "앱 로컬 설정 추가(사고 재현: 더미 비밀 값)",
+  "Tags": [],
+  "Fingerprint": "ffe2a4c83b975a824d031a5b400c7eb46cfbc77b:config/app.env.local:generic-api-key:2"
+ },
+ {
+  "RuleID": "aws-access-token",
+  "Description": "Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.",
+  "StartLine": 3,
+  "EndLine": 3,
+  "StartColumn": 20,
+  "EndColumn": 39,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "config/app.env.local",
+  "SymlinkFile": "",
+  "Commit": "ffe2a4c83b975a824d031a5b400c7eb46cfbc77b",
+  "Entropy": 3.8841836,
+  "Author": "s4-sim",
+  "Email": "s4-sim@example.invalid",
+  "Date": "2026-12-01T01:27:50Z",
+  "Message": "앱 로컬 설정 추가(사고 재현: 더미 비밀 값)",
+  "Tags": [],
+  "Fingerprint": "ffe2a4c83b975a824d031a5b400c7eb46cfbc77b:config/app.env.local:aws-access-token:3"
+ }
+]

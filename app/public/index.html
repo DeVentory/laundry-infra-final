@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>세탁실 예약</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toast-container"></div>
+  <div id="timeline-tooltip" class="timeline-tooltip hidden"></div>
+
+  <!-- 로그인 화면 -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-box">
+      <div class="login-icon">🧺</div>
+      <h1>세탁실 예약</h1>
+      <p class="login-sub">호실과 이름을 입력해주세요</p>
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="login-room">호실</label>
+          <select id="login-room">
+            <option value="">호실을 선택하세요</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="login-name">이름</label>
+          <input type="text" id="login-name" placeholder="이름을 입력하세요">
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">시작하기</button>
+      </form>
+      <div class="login-note">
+        <p>🆕 처음 오시는 분 — 호실과 이름 입력 후 시작하기</p>
+        <p>🔄 재방문하시는 분 — 등록했던 호실과 이름 그대로 입력</p>
+      </div>
+      <a href="/admin" class="admin-entry">관리자</a>
+    </div>
+  </div>
+
+  <!-- 앱 본체 -->
+  <div id="app" class="hidden">
+    <header>
+      <div class="header-left">
+        <h1>🧺 세탁실 예약</h1>
+        <p class="subtitle">세탁기 · 건조기 각 1대 &nbsp;|&nbsp; 07:00 ~ 22:00</p>
+      </div>
+      <div class="header-right">
+        <span class="user-badge" id="user-badge"></span>
+        <div class="header-btns">
+          <button class="dark-toggle" id="dark-toggle-btn" title="다크모드 전환">🌙</button>
+          <button class="header-btn" id="change-name-btn">이름 변경</button>
+          <button class="header-btn" id="logout-btn">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="date-tabs" id="date-tabs"></div>
+
+    <main>
+      <section class="section notice-section">
+        <h2 class="section-title">공지사항</h2>
+        <div class="notice-card">
+          <div class="notice-item">
+            <span class="notice-icon">🚫</span>
+            <p>이불빨래는 시간이 너무 많이 소요되는 관계로 전문 빨래방을 별도로 이용해 주세요.</p>
+          </div>
+          <div class="notice-item">
+            <span class="notice-icon">🧼</span>
+            <p>세탁기는 월 1회 세탁조클리너를 사용하여 정기적으로 소독 중입니다.</p>
+          </div>
+          <div class="notice-divider"></div>
+          <div class="notice-item">
+            <span class="notice-icon">💡</span>
+            <div>
+              <p>빨래에서 쉰내가 나요? &nbsp;<a class="notice-link" href="https://youtube.com/shorts/pZinCXpdAwI?si=iDpbhbUS6lYVWO1e" target="_blank" rel="noopener">해결방법 보기 ↗</a></p>
+              <p style="margin-top:6px">런드리 버킷 사용방법 &nbsp;<a class="notice-link" href="https://youtube.com/shorts/lN5kuWpLZS4?si=9mGA08DVm_r9fI4N" target="_blank" rel="noopener">영상 보기 ↗</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">이용 현황</h2>
+        <div class="timeline-legend">
+          <span class="legend-item washer-legend">● 세탁기</span>
+          <span class="legend-item dryer-legend">● 건조기</span>
+        </div>
+        <div class="timeline-container">
+          <div class="timeline-row">
+            <div class="machine-label washer-label">세탁기</div>
+            <div class="bar-wrap">
+              <div class="timeline-bar" id="washer-bar"></div>
+            </div>
+          </div>
+          <div class="timeline-row">
+            <div class="machine-label dryer-label">건조기</div>
+            <div class="bar-wrap">
+              <div class="timeline-bar" id="dryer-bar"></div>
+            </div>
+          </div>
+          <div class="time-axis">
+            <div class="label-space"></div>
+            <div class="axis-bar" id="axis-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">예약 목록</h2>
+        <div id="reservation-list">
+          <div class="empty-state">로딩 중...</div>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab" id="btn-reserve">＋ 예약하기</button>
+
+    <div class="modal-overlay" id="modal-overlay">
+      <!-- 예약 모달 -->
+      <div class="modal" id="reservation-modal">
+        <div class="modal-header">
+          <h3>예약하기</h3>
+          <button class="modal-close">✕</button>
+        </div>
+        <div class="modal-user-info" id="modal-user-info"></div>
+        <form id="reservation-form" autocomplete="off">
+          <div class="form-group">
+            <label>기기 선택</label>
+            <div class="radio-group" id="machine-group">
+              <label class="radio-label active">
+                <input type="radio" name="machine" value="washer" checked>
+                세탁기만
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="machine" value="dryer">
+                건조기만
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="machine" value="both">
+                세탁+건조
+              </label>
+            </div>
+            <p class="machine-hint hidden" id="machine-hint">두 기기를 같은 시간에 함께 예약합니다</p>
+          </div>
+          <div class="form-group">
+            <label for="start-time">시작 시간</label>
+            <select id="start-time" name="start_time"></select>
+          </div>
+          <div class="form-group">
+            <label>이용 시간</label>
+            <div class="radio-group" id="duration-group">
+              <label class="radio-label active">
+                <input type="radio" name="duration" value="3" checked>
+                3시간
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="duration" value="4">
+                4시간
+              </label>
+            </div>
+          </div>
+          <div class="end-time-info">
+            <span>종료 시간</span>
+            <strong id="end-time-result">--:--</strong>
+          </div>
+          <p class="form-note">예약 기간: 오늘(D) ~ D+3일</p>
+          <button type="submit" class="btn-primary" id="submit-btn">예약하기</button>
+        </form>
+      </div>
+
+      <!-- 이름 변경 모달 -->
+      <div class="modal" id="change-name-modal">
+        <div class="modal-header">
+          <h3>이름 변경</h3>
+          <button class="modal-close">✕</button>
+        </div>
+        <p class="modal-hint" id="change-name-hint"></p>
+        <div class="form-group">
+          <label for="new-name-input">새 이름</label>
+          <input type="text" id="new-name-input" placeholder="변경할 이름을 입력하세요">
+        </div>
+        <button class="btn-primary" id="change-name-confirm-btn">변경하기</button>
+      </div>
+
+      <!-- 취소 모달 -->
+      <div class="modal" id="cancel-modal">
+        <div class="modal-header">
+          <h3>예약 취소</h3>
+          <button class="modal-close">✕</button>
+        </div>
+        <p class="cancel-desc" id="cancel-desc"></p>
+        <div class="cancel-btn-row">
+          <button class="btn-outline" id="cancel-close-btn">돌아가기</button>
+          <button class="btn-danger" id="cancel-confirm-btn">취소 확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

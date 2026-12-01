@@ -1,0 +1,33 @@
+## 스모크 테스트 2026-11-30 19:18:27
+{"status":"ok","web":"web-2-<학번>","db":"192.168.20.x","cache":"up"}
+{"status":"ok","web":"web-1-<학번>","db":"192.168.20.x","cache":"up"}
+{"status":"ok","web":"web-2-<학번>","db":"192.168.20.x","cache":"up"}
+{"status":"ok","web":"web-1-<학번>","db":"192.168.20.x","cache":"up"}
+{"room":"101","name":"테스트","isNew":true}
+x-cache: MISS
+x-served-by: web-1-<학번>
+x-cache: HIT
+x-served-by: web-2-<학번>
+## 이중 예약 시험: 같은 시간대 20건 동시 요청
+201
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+409
+(eval):1: no such file or directory: ssh -F config/.generated/ssh_config
+192.168.20.x|streaming|async|

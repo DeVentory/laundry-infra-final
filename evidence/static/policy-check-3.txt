@@ -1,0 +1,3 @@
+No changes. Your infrastructure matches the configuration.
+결과: FAIL 0 · WARN 0 · PASS 8
+정책 통과 → apply 가능: terraform apply -parallelism=1 tf.plan

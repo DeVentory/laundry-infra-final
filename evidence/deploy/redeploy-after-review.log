@@ -1,0 +1,34 @@
+접속 설정: ~/infra-final/config/.generated/ssh_config
+cache-1-<학번> status: done
+db-1-<학번> status: done
+db-2-<학번> status: done
+loadgen-1-<학번> status: done
+ops-1-<학번> status: done
+web-1-<학번> status: done
+web-2-<학번> status: done
+== db-1 (주 서버)
+주 서버 준비: 역할 · DB · 스키마 · 복제 슬롯(db2)
+in_recovery=false
+pg_up 1
+== db-2 (대기 서버)
+이미 192.168.20.x의 대기 서버로 동작 중(설정 다시 읽음)
+in_recovery=true, status=streaming
+pg_up 1
+== cache-1
+PONG
+== web-1
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-1-<학번>","db":"192.168.20.x","cache":"up"}
+== web-2
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-2-<학번>","db":"192.168.20.x","cache":"up"}
+== ops-1
+
+2026-12-01 02:34:19 ok host=192.168.20.x file=laundry-20261201T023418.dump bytes=6202 sec=.289442905
+2026-12-01 02:11:51.207 start threshold=3 interval=0.5s check_timeout=1s
+2026-12-01 02:34:19.893 start threshold=3 interval=0.5s check_timeout=1s
+PRIMARY=192.168.20.x
+STANDBY=192.168.20.x
+FENCE=
+== loadgen-1
+k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)

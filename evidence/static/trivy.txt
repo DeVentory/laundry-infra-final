@@ -1,0 +1,5 @@
+2026-11-11T08:26:33Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-11T08:26:33Z	INFO	No downloadable policies were loaded as --skip-check-update is enabled
+2026-11-11T08:26:33Z	INFO	[terraform scanner] Scanning root module	file_path="."
+2026-11-11T08:26:33Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="admin_cidr, api_key, name_prefix, secret_key, ssh_public_keys"
+2026-11-11T08:26:33Z	INFO	Detected config files	num=1

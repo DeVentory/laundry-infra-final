@@ -1,0 +1,10 @@
+metadata:
+  id: "CKV2_LAUNDRY_1"
+  name: "CloudStack VM은 삭제 시 완전 삭제(expunge = true)해야 한다 (11/30 Destroyed VM 이름 충돌 사고)"
+  category: "GENERAL_SECURITY"
+definition:
+  cond_type: attribute
+  resource_types: ["cloudstack_instance"]
+  attribute: "expunge"
+  operator: equals
+  value: true

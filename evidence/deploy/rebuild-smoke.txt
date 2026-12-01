@@ -1,0 +1,19 @@
+## 재현 후 스모크 2026-12-01 11:00:30 LB http://10.0.x.x
+   3 ok web-1-<학번> up
+   3 ok web-2-<학번> up
+## 동시 예약 20건
+   1 201
+  19 409
+## 복제
+192.168.20.x|streaming
+1
+## Prometheus 대상
+Counter({'up': 10, 'unknown': 2, 'down': 1})
+## 외부 차단
+web-1-<학번> github=000차단 미러=200
+db-1-<학번> github=000차단 미러=200
+ops-1-<학번> github=000차단 미러=200
+## loadgen
+channel 0: open failed: connect failed: Connection refused
+stdio forwarding failed
+Connection closed by UNKNOWN port 65535

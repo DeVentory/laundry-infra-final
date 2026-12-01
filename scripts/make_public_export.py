@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""공개 저장소용 사본 만들기: HEAD를 내보내고 문서 · 증거의 내부 IP와 학번을 가린다(이름은 둔다).
+- IP: 10.x.x.x → 10.0.x.x 형식, 192.168.a.b → 192.168.a.x (CIDR '/..'는 그대로), Terraform 코드(terraform/)의 IP는 동작에 필요해 그대로.
+- 학번: 모든 텍스트 파일에서 <학번>으로, 캡처 PNG(VM 이름 범례)는 범례를 다시 그린다.
+사용법: python3 scripts/make_public_export.py <출력 폴더>   (출력 폴더는 비어 있어야 함)"""
+import io, re, subprocess, sys, tarfile, pathlib, collections
+SID = '<학번>'
+root = pathlib.Path(__file__).resolve().parents[1]
+out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
+tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)
+ip = re.compile(r'(?<![\d.])(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.(?!0(?!\d))\d{1,3}|220\.149\.\d{1,3}\.\d{1,3})(?!\d|/\d)')
+def mask_ip(m):
+    p = m.group(1).split('.')
+    return f'192.168.{p[2]}.x' if m.group(1).startswith('192.168.') else f'{p[0]}.{p[1]}.x.x'
+st = collections.Counter()
+for f in out.rglob('*'):
+    if not f.is_file() or f.suffix == '.png': continue
+    try: t = f.read_text(encoding='utf-8')
+    except Exception: continue
+    n = t
+    if f.relative_to(out).parts[0] != 'terraform':
+        n, k = ip.subn(mask_ip, n); st['IP'] += k
+        # /32는 호스트 주소라 가린다(대역 표기 /24 · /16은 설계 정보라 둔다)
+        n, k = re.subn(r'(?<![\d.])(10|192)\.(\d{1,3})\.\d{1,3}\.\d{1,3}/32', lambda m: (f'192.168.x.x/32' if m.group(1) == '192' else '10.0.x.x/32'), n); st['IP/32'] += k
+    k = n.count(SID); n = n.replace(SID, '<학번>'); st['학번'] += k
+    n2 = re.sub(r'<임시 경로>"\']+', '<임시 경로>', n); n2 = n2.replace('~', '~')
+    if n2 != n: st['경로'] += 1; n = n2
+    if n != t: f.write_text(n, encoding='utf-8')
+# 캡처: VM 이름 범례(호스트 이름에 학번)를 다시 그림
+from PIL import Image, ImageDraw, ImageFont
+font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 12)
+names = ['web-2', 'web-1', 'ops-1', 'loadgen-1', 'db-2', 'db-1', 'cache-1']
+for name in ('c2-cpu-direct-load.png', 'c5-cpu-lb-ramp.png'):
+    p = out / 'evidence/captures' / name
+    im = Image.open(p).convert('RGB'); d = ImageDraw.Draw(im)
+    bg = im.getpixel((300, 760))
+    for i, n in enumerate(names):
+        y = 768 + round(i * 17.9)
+        d.rectangle([116, y - 8, 330, y + 8], fill=bg)
+        d.text((118, y - 7), '{nodename="%s-<ID>"}' % n, fill=(255, 255, 255), font=font)
+    im.save(p); st['캡처'] += 1
+# 리포트 HTML · PDF는 가린 MD와 가린 캡처로 다시 만든다(원본 PDF에는 학번 · 원본 캡처가 들어 있음)
+skipped = []
+subprocess.run([sys.executable, str(out / 'scripts/build_report_html.py')], check=True, capture_output=True)
+chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+import tempfile
+with tempfile.TemporaryDirectory() as prof:
+    subprocess.run([chrome, '--headless=new', '--disable-gpu', f'--user-data-dir={prof}', '--virtual-time-budget=25000',
+                    '--no-pdf-header-footer', f'--print-to-pdf={out / "docs/REPORT.pdf"}', (out / 'docs/REPORT.html').as_uri()],
+                   check=True, capture_output=True)
+st['PDF 재생성'] += 1
+# 가림 처리하지 못한 바이너리 목록(PNG · PDF는 위에서 처리)
+for f in out.rglob('*'):
+    if f.is_file() and f.suffix not in ('.png', '.pdf'):
+        try: f.read_text(encoding='utf-8')
+        except Exception: skipped.append(str(f.relative_to(out)))
+print(dict(st))
+print('가림 처리 못 한 바이너리:', skipped)
+pdf_left = [str(f.relative_to(out)) for f in out.rglob('*.pdf')
+            if SID in subprocess.run(['pdftotext', str(f), '-'], capture_output=True, text=True).stdout]
+print('PDF 텍스트에 학번 남음:', pdf_left)
+left = [str(f.relative_to(out)) for f in out.rglob('*') if f.is_file() and f.suffix != '.png' and SID in f.read_text(encoding='utf-8', errors='ignore')]
+print('학번 남은 파일:', left)

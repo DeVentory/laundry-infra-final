@@ -1,0 +1,23 @@
+module.ops["loadgen-1"].cloudstack_instance.this: Destroying... [id=5d55ebd7-e52f-443a-bf05-6adae150e16e]
+module.ops["loadgen-1"].cloudstack_instance.this: Still destroying... [id=5d55ebd7-e52f-443a-bf05-6adae150e16e, 00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Destruction complete after 16s
+module.ops["loadgen-1"].cloudstack_instance.this: Creating...
+module.ops["loadgen-1"].cloudstack_instance.this: Still creating... [00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Creation complete after 10s [id=cb5640af-a5c1-4853-9ed7-8592876ead4f]
+
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+Outputs:
+
+private_ips = {
+  "cache-1" = "192.168.20.x"
+  "db-1" = "192.168.20.x"
+  "db-2" = "192.168.20.x"
+  "loadgen-1" = "192.168.30.x"
+  "ops-1" = "192.168.30.x"
+  "web-1" = "192.168.10.x"
+  "web-2" = "192.168.10.x"
+}
+service_url = "http://10.0.x.x/"
+ssh_command = "ssh -p 2222 ubuntu@10.0.x.x"
+vpc_id = "b67946eb-3d75-4b55-8a26-33a8950277c6"

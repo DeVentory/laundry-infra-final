@@ -1,0 +1,9 @@
+[PASS] P1 외부 인바운드는 /32만, 0.0.0.0/0 금지
+[PASS] P2 0.0.0.0/0 이그레스는 NTP(udp 123)만
+[PASS] P3 모든 VM expunge = true
+[FAIL] P4 VM 합계 ≤ 16 vCPU · 32 GiB (계획 22 · 44)
+    - 합계 22 vCPU · 44 GiB > 예산 16 · 32
+[PASS] P5 VPC = Redundant VPC offering
+[PASS] P6 web VM ≥ 2대 (계획 2)
+[PASS] P7 DB VM · VPC 삭제/교체 금지(ALLOW_DESTROY=1일 때만)
+결과: FAIL 1 · WARN 0 · PASS 6

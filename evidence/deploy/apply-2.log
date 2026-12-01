@@ -1,0 +1,33 @@
+module.ops["ops-1"].cloudstack_instance.this: Destroying... [id=df91fb0d-ff73-4b52-999b-d920b4dc1baa]
+module.ops["ops-1"].cloudstack_instance.this: Still destroying... [id=df91fb0d-ff73-4b52-999b-d920b4dc1baa, 00m10s elapsed]
+module.ops["ops-1"].cloudstack_instance.this: Destruction complete after 11s
+module.ops["loadgen-1"].cloudstack_instance.this: Destroying... [id=5a8296a8-dbd0-4334-8b41-8d8f039a5469]
+module.ops["loadgen-1"].cloudstack_instance.this: Still destroying... [id=5a8296a8-dbd0-4334-8b41-8d8f039a5469, 00m10s elapsed]
+module.ops["loadgen-1"].cloudstack_instance.this: Destruction complete after 10s
+module.data["cache-1"].cloudstack_instance.this: Destroying... [id=7c1b3637-1cf2-4291-93de-1bf4432c84d8]
+module.data["cache-1"].cloudstack_instance.this: Still destroying... [id=7c1b3637-1cf2-4291-93de-1bf4432c84d8, 00m10s elapsed]
+module.data["cache-1"].cloudstack_instance.this: Destruction complete after 11s
+module.data["cache-1"].cloudstack_instance.this: Creating...
+module.ops["ops-1"].cloudstack_instance.this: Creating...
+module.ops["loadgen-1"].cloudstack_instance.this: Creating...
+
+Error: Error creating the new instance ops-1-<학번>: CloudStack API error 431 (CSExceptionErrorCode: 4350): The vm with hostName ops-1-<학번> already exists in the network domain: cs216dku.kloud.internal; network=tier-ops-<학번>
+
+  with module.ops["ops-1"].cloudstack_instance.this,
+  on modules/vm/main.tf line 2, in resource "cloudstack_instance" "this":
+   2: resource "cloudstack_instance" "this" {
+
+
+Error: Error creating the new instance loadgen-1-<학번>: CloudStack API error 431 (CSExceptionErrorCode: 4350): The vm with hostName loadgen-1-<학번> already exists in the network domain: cs216dku.kloud.internal; network=tier-ops-<학번>
+
+  with module.ops["loadgen-1"].cloudstack_instance.this,
+  on modules/vm/main.tf line 2, in resource "cloudstack_instance" "this":
+   2: resource "cloudstack_instance" "this" {
+
+
+Error: Error creating the new instance cache-1-<학번>: CloudStack API error 431 (CSExceptionErrorCode: 4350): The vm with hostName cache-1-<학번> already exists in the network domain: cs216dku.kloud.internal; network=tier-data-<학번>
+
+  with module.data["cache-1"].cloudstack_instance.this,
+  on modules/vm/main.tf line 2, in resource "cloudstack_instance" "this":
+   2: resource "cloudstack_instance" "this" {
+

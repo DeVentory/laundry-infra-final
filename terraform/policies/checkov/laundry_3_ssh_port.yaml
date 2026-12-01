@@ -1,0 +1,10 @@
+metadata:
+  id: "CKV2_LAUNDRY_3"
+  name: "포트포워딩으로 외부에 22번을 그대로 열지 않는다"
+  category: "NETWORKING"
+definition:
+  cond_type: attribute
+  resource_types: ["cloudstack_port_forward"]
+  attribute: "forward.public_port"
+  operator: not_equals
+  value: 22

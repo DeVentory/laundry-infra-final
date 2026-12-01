@@ -1,0 +1,12 @@
+== web-1-<학번> 13:34:46
+https://github.com     200 0.085003s
+http://1.1.1.1         301 0.016209s
+https://pastebin.com   200 0.781022s
+apt 미러(허용)     200
+DNS github.com         20.200.245.247  github.com
+== db-2-<학번> 13:34:49
+https://github.com     200 0.082165s
+http://1.1.1.1         301 0.014890s
+https://pastebin.com   200 0.508191s
+apt 미러(허용)     200
+DNS github.com         20.200.245.247  github.com

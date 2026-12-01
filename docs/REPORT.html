@@ -1,0 +1,468 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세탁실 예약 서비스 인프라 — 최종 과제 리포트</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #1a1a1a; max-width: 900px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 20pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
+  h2 { font-size: 15pt; margin-top: 28px; border-bottom: 1px solid #bbb; padding-bottom: 4px; break-after: avoid; }
+  h3 { font-size: 12pt; margin-top: 18px; break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9pt; break-inside: avoid; }
+  th, td { border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; }
+  th { background: #f0f0f0; }
+  code { font-family: "D2Coding", "SF Mono", Menlo, monospace; font-size: 9pt; background: #f4f4f4; padding: 0 3px; border-radius: 3px; }
+  pre { background: #f6f6f6; padding: 8px; border-radius: 4px; overflow-x: auto; break-inside: avoid; }
+  pre code { background: none; padding: 0; }
+  .mermaid { text-align: center; margin: 10px 0; break-inside: avoid; }
+  img { max-width: 100%; border: 1px solid #ddd; break-inside: avoid; }
+  hr { border: none; border-top: 1px solid #ddd; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body><div id="content">불러오는 중…</div>
+<script id="md" type="text/plain"># 세탁실 예약 서비스 인프라 — 최종 과제 리포트
+
+- 과목: 인프라 설계 및 구축 (2026학년도 2학기)
+- 학번 · 이름: &lt;학번&gt; 김승완
+- 환경: Solid Cloud (Apache CloudStack, Zone DKU), Terraform 1.17.1 + `cloudstack/cloudstack` 0.5.0
+- 근거 표기: 모든 수치는 Terraform으로 배포한 Solid Cloud 환경에서 잰 값이며, 괄호 안에 원본 파일(`evidence/…`)을 적었다. 시각은 따로 적지 않으면 한국 시간(KST)이다.
+
+---
+
+## 1. 서비스 소개
+
+### 1.1 문제와 사용자
+고시원 공용 세탁실(세탁기 1대, 건조기 1대)을 거주자들이 시간 단위로 예약하는 웹 서비스다. 원래 개인 프로젝트로 만든 앱(Node.js + Express)을 이 과제의 서비스로 썼다. 예약이 겹치면 실제 생활에 바로 불편이 생기고(빨래를 못 함), 아침·저녁 같은 시간대에 사용이 몰린다.
+
+- 사용자: 거주자(호실 + 이름으로 로그인, 예약 · 취소), 관리자(거주자 · 예약 관리)
+- 핵심 기능: 날짜별 예약 조회, 예약 생성(세탁기 · 건조기 · 둘 다), 예약 취소
+
+**기존 방식과의 차이(판단).** 종이 명부나 단체 대화방은 겹치는 시간을 사람이 눈으로 확인해야 하고, 기록이 흩어지거나 늦게 확인돼 다툼이 생긴다. 일반 매장 예약 서비스는 &quot;가게 ↔ 손님&quot; 구조라 호실 단위 거주자 확인, 세탁 · 건조 묶음 예약 같은 규칙을 넣기 어렵고, 거주자 이름 · 호실이 외부 서비스에 쌓인다. 이 서비스는 (1) 호실 + 이름으로 거주자를 구분하고, (2) 세탁기 · 건조기 · 둘 다의 충돌 규칙을 DB 잠금으로 처리해 웹 서버가 여러 대여도 이중 예약을 0건으로 지키며(동시 20건 시험 → 성공 1 · 충돌 19), (3) 앱이 시작할 때 7일 지난 예약을 지워 개인정보를 오래 쌓지 않고, (4) 고시원이 직접 운영할 수 있게 구축 전체를 코드로 재현한다(9분 38초, 3.1절). 실제 거주자 대상 운영 데이터는 없다.
+
+### 1.2 우선순위와 트레이드오프
+| 순위 | 품질 | 이유 | 얻는 것 | 양보하는 것 |
+| --- | --- | --- | --- | --- |
+| 1 | 가용성 | 서비스가 멈추면 예약 확인 · 생성이 안 되고, 예약이 사라지면 신뢰가 무너진다 | web 2대 + LB, DB 주 · 대기 + 자동 승격, 가상 라우터 이중화 | 비용(VM 7대), 구성 복잡도 |
+| 2 | 보안 · 규제 | 거주자 이름 · 호실은 개인정보다. 비밀 값 유출과 외부 반출을 막아야 한다 | 계층 분리 + ACL, 키 인증, 이그레스 거부, 비밀 값 관리 · 스캔 | 운영 편의(배스천 경유 접속, 외부 패키지 직접 설치 불가) |
+
+비동기 복제를 고른 것이 대표적인 트레이드오프다. 동기 복제는 대기 서버가 멈추면 쓰기도 멈춰 1순위(가용성)와 충돌한다. 대신 주 서버가 갑자기 죽는 순간 확인 응답 전후의 쓰기가 일부 사라질 수 있다(측정에서는 0건, 4.2절).
+
+### 1.3 요구사항과 규모 가정
+| 요구사항 | 수치 목표 | 근거 |
+| --- | --- | --- |
+| 가용성(LB `/healthz` 성공률) | 월 99.5% 이상 (오류 예산 약 3시간 36분) | 학생 운영 · 단일 존이라 99.9%(43분)는 존 장애 · 점검에 대응할 수 없음 |
+| 조회 응답 시간 | p95 200ms 이하 | 일반적인 웹 사용감 기준(가정) |
+| 쓰기 성공률 | 99.9% 이상 | 예약 실패는 재시도로 해결 가능하나 잦으면 안 됨 |
+| DB 서버 장애 시 쓰기 중단(RTO) | 30초 이내 | 사용자가 새로고침 몇 번이면 회복되는 수준 |
+| 데이터 손실(RPO) | 서버 장애 0건 / 논리 사고(잘못된 삭제) 15분 이내 | 복제 + 15분 백업 |
+| 동시 예약 | 같은 시간대 이중 예약 0건 | 서비스의 핵심 규칙 |
+
+**규모 산정(가정 → 계산):**
+
+| 항목 | 가정 | 계산 | 결과 |
+| --- | --- | --- | --- |
+| 거주자 | 고시원 50실, 1실 1명 | — | 50명 |
+| 예약 생성 | 1인 주 2회 세탁 | 50 × 2 ÷ 7 | 하루 약 14건 |
+| 조회 | 예약 1건당 조회 5회(빈 시간 확인 · 확인 · 취소), 그 밖에 1인 하루 2회 | 14 × 5 + 50 × 2 | 하루 약 170건 |
+| 평균 부하 | 하루 요청 약 200건(쓰기 포함) | 200 ÷ 86,400초 | 초당 약 0.002건 |
+| 최악 몰림 | 저녁에 50명 전원이 10초 안에 새로고침 1회 | 50 ÷ 10초 | **초당 5건** |
+| 측정용 평상시 부하 | 최악 몰림의 10배 여유 | 5 × 10 | **초당 50건** |
+| DB 크기 | 예약 1행 약 200B, 7일 보관 | 14 × 7 × 200B | 약 20KB(거주자 50행 별도) |
+
+측정용 DB는 부하 시험으로 만든 행(호실 약 5만 개)이 섞여 덤프가 약 400\~490KB였다. 여러 고시원을 한 시스템에서 받는다면(8.2절) 1,000곳 × 최악 몰림 초당 5건 = 초당 약 5,000건으로, LB 운영 한계(초당 약 400건)와 web 2대 용량(초당 약 3,200건)을 넘는다.
+
+---
+
+## 2. 아키텍처
+
+### 2.1 전체 구성도
+```mermaid
+flowchart LR
+  user[&quot;사용자 (학교 VPN)&quot;]
+  subgraph VPC[&quot;VPC 192.168.0.0/16 · Redundant VPC offering (Redundant: true, 라우터 대수는 직접 확인 못 함)&quot;]
+    subgraph web[&quot;web 계층 192.168.10.0/24 · ACL&quot;]
+      w1[&quot;web-1 Small&lt;br/&gt;nginx + Node 앱&quot;]
+      w2[&quot;web-2 Small&lt;br/&gt;nginx + Node 앱&quot;]
+    end
+    subgraph data[&quot;data 계층 192.168.20.0/24 · ACL&quot;]
+      db1[&quot;db-1 Medium&lt;br/&gt;PostgreSQL 16&quot;]
+      db2[&quot;db-2 Medium&lt;br/&gt;PostgreSQL 16&quot;]
+      c1[&quot;cache-1 Small&lt;br/&gt;Valkey 7.2&quot;]
+    end
+    subgraph ops[&quot;ops 계층 192.168.30.0/24 · ACL&quot;]
+      o1[&quot;ops-1 Small&lt;br/&gt;배스천 · Prometheus · 백업 · 페일오버 감시&quot;]
+      lg[&quot;loadgen-1 Medium&lt;br/&gt;k6&quot;]
+    end
+  end
+  user -- &quot;공인 IP-1 :80 (가상 라우터 LB, 라운드로빈)&quot; --&gt; w1 &amp; w2
+  user -- &quot;공인 IP-2 :2222 → ops-1:22 (관리자 /32만)&quot; --&gt; o1
+  w1 &amp; w2 -- &quot;5432 (주 서버를 앱이 직접 탐색)&quot; --&gt; db1 &amp; db2
+  w1 &amp; w2 -- 6379 --&gt; c1
+  db1 &lt;-. &quot;WAL 스트리밍(비동기, 슬롯)&quot; .-&gt; db2
+  o1 -- &quot;감시 · 승격 · 펜싱 · pg_dump&quot; --&gt; db1 &amp; db2
+  o1 -- &quot;수집 9100 · 9187, blackbox&quot; --&gt; w1 &amp; w2 &amp; db1 &amp; db2 &amp; c1
+  lg -- &quot;부하(LB 경유 또는 web 직접)&quot; --&gt; w1 &amp; w2
+```
+
+| VM | 오퍼링 | vCPU · 메모리 | 역할 |
+| --- | --- | --- | --- |
+| web-1, web-2 | Small | 1 · 2GiB 각 | nginx(리버스 프록시) + Node 앱(systemd) |
+| db-1, db-2 | Medium | 2 · 4GiB 각 | PostgreSQL 16 주 · 대기 |
+| cache-1 | Small | 1 · 2GiB | Valkey 조회 캐시(필수 의존 아님) |
+| ops-1 | Small | 1 · 2GiB | 배스천, Prometheus + blackbox, 백업, 페일오버 감시 |
+| loadgen-1 | Medium | 2 · 4GiB | k6 부하 발생기(측정 대상과 분리) |
+| 합계 | | 10 vCPU · 20GiB | 과제에 쓸 수 있는 16 · 32 안(정책 P4로 강제) |
+
+### 2.2 설계 근거
+
+**대안 비교**
+
+| 결정 | 고른 것 | 대안 | 이유 / 양보 |
+| --- | --- | --- | --- |
+| 네트워크 | Redundant VPC + 계층 3개 | 일반 격리망 1개 | 가상 라우터 이중화(V5 `Redundant VPC: true`) + 계층별 ACL. 대신 MTU 1450 · 미러 주소 등 설정이 늘었다 |
+| 부하 분산 | 가상 라우터 LB | nginx LB VM 2대 | VM 예산 0. 대신 요청마다 연결을 끊어(4.1절) 처리 한계가 낮고, 헬스체크 설정을 Terraform으로 제어할 수 없다 |
+| DB 이중화 | 비동기 스트리밍 복제 + 감시 스크립트 자동 승격 | 동기 복제 / Patroni | 동기는 대기 장애 때 쓰기가 멈춤. Patroni는 합의용 etcd 3대가 더 필요(예산 안이지만 VM · 운영 대상이 늘어남) |
+| DB 접속 전환 | 앱이 각 서버에 주 서버인지 묻고 고름 | libpq 다중 호스트, VIP | 앱의 node-postgres는 다중 호스트(`target_session_attrs`)를 지원하지 않음(코드 확인). VIP 방식은 시험하지 않음 |
+| 캐시 | Valkey 7.2.13 | Redis 7.0 / 앱 메모리 | 두 web이 같은 캐시를 보고 무효화가 일관됨. Redis 7.4 이후 라이선스 변경을 피함(BSD-3) |
+| 배스천 | ops-1 하나에 통합 | 전용 VM | 예산. 대신 관리 경로의 단일 장애점(서비스 경로는 아님) |
+
+**단일 장애점(SPOF) 분석**
+
+| 구성 요소 | 이중화 | 남는 위험(실측) | 대응 |
+| --- | --- | --- | --- |
+| 가상 라우터 · LB | Redundant VPC | 재시작 때 전환마다 최대 약 4초 끊김(V7), 재생성 때 약 9.6초 중단, **과부하 중 시작된 4분 45초 무응답** | 운영 한계 초당 약 400건(판단), blackbox 감시 |
+| web | 2대 + LB | 같은 물리 호스트일 수 있음(anti-affinity API가 학생 계정에서 막힘) | 한계로 기록 |
+| DB | 주 · 대기 + 자동 승격 + 펜싱 | 비동기라 순간 손실 가능, 감시 오탐 시 불필요한 승격 | 승격 조건에 &quot;대기 서버 정상&quot; 포함, 이전 주 서버 읽기 전용 펜싱(강제 차단은 아님, 6.1절 남은 위험) |
+| 캐시 | 1대 | 장애 시 DB로 직접(느려질 뿐 동작) | 캐시 오류를 무시하는 코드 |
+| ops-1 | 1대 | 감시 · 백업 · 관리가 같이 멈춤(서비스 경로 아님) | 한계로 기록 |
+| 존 | 1개(DKU) | 존 전체 장애 대응 불가 | 범위 밖 |
+
+### 2.3 워크플로우
+
+**요청 처리 흐름**
+```mermaid
+sequenceDiagram
+  participant U as 사용자
+  participant LB as 가상 라우터 LB
+  participant N as nginx(web-n)
+  participant A as Node 앱
+  participant C as Valkey
+  participant D as PostgreSQL 주
+  U-&gt;&gt;LB: GET /api/reservations?date=
+  LB-&gt;&gt;N: 라운드로빈
+  N-&gt;&gt;A: 127.0.0.1:3000
+  A-&gt;&gt;C: GET reservations:날짜
+  alt 캐시 적중
+    C--&gt;&gt;A: 목록
+  else 없음/캐시 장애
+    A-&gt;&gt;D: SELECT (주 서버를 직접 찾아 연결)
+    A-&gt;&gt;C: SET (TTL 30초)
+  end
+  A--&gt;&gt;U: 200
+  U-&gt;&gt;LB: POST /api/reservations
+  LB-&gt;&gt;N: 
+  N-&gt;&gt;A: 
+  A-&gt;&gt;D: SELECT create_reservation(...) — 날짜별 잠금 · 충돌 확인 · 삽입을 왕복 1회로
+  A-&gt;&gt;C: DEL reservations:날짜
+  A--&gt;&gt;U: 201 또는 409(충돌)
+```
+
+**배포 흐름**
+```mermaid
+flowchart LR
+  a[&quot;terraform fmt -check · validate&quot;] --&gt; c[&quot;terraform plan&quot;]
+  b[&quot;tflint · Trivy · Checkov(사용자 정책) — 수동 실행&quot;] -.-&gt; c
+  c --&gt; d{&quot;정책 검사&lt;br/&gt;check_plan.py P1~P8&quot;}
+  d -- FAIL --&gt; x[&quot;plan 삭제, apply 불가&quot;]
+  d -- PASS --&gt; e[&quot;사람이 Plan 줄 확인 · 승인&quot;]
+  e --&gt; f[&quot;terraform apply (-parallelism=1)&quot;]
+  f --&gt; g[&quot;cloud-init 완료 · MTU 확인&quot;]
+  g --&gt; h[&quot;config/deploy.sh all&lt;br/&gt;DB · 캐시 · 앱 · 모니터링&quot;]
+  h --&gt; i[&quot;스모크 테스트&quot;]
+```
+
+**시나리오 대응 흐름**
+```mermaid
+flowchart LR
+  m[&quot;blackbox 감시(5초) · 감시 스크립트(0.5초)&quot;] --&gt; k{&quot;무엇이 실패?&quot;}
+  k -- &quot;DB 주 서버&quot; --&gt; p[&quot;대기 서버 정상 확인 → 자동 승격 → 이전 주 서버 펜싱&quot;]
+  k -- &quot;LB만&quot; --&gt; l[&quot;web 직접 확인 → 부하 원인 확인 · 라우터 재생성 검토&quot;]
+  k -- &quot;비밀 값 유출&quot; --&gt; s[&quot;gitleaks 탐지 → 비밀번호 교체(rolling) → 이전 값 거부 확인&quot;]
+  p &amp; l &amp; s --&gt; r[&quot;복구 확인 → 기록 → 포스트모템&quot;]
+```
+
+---
+
+## 3. 구축 (Terraform)
+
+### 3.1 구성과 재현 방법
+- `terraform/`: `versions.tf` · `variables.tf`(검증 규칙: 관리자 CIDR에 0.0.0.0/0 금지, web 2\~4대) · `data.tf` · `network.tf`(VPC, 계층 3, ACL, 공인 IP 2, LB, 포트포워딩, 이그레스 거부) · `compute.tf`(역할별 VM, `modules/vm` 재사용) · `outputs.tf` · `terraform.tfvars.example`. 실제 키는 `terraform.tfvars`(권한 600, 저장소 제외), 비밀이 아닌 값은 `*.auto.tfvars`(저장소 제외).
+- cloud-init(`modules/vm/cloud-init.tftpl`): MTU 1450 고정(VPC 경로 MTU, V-시험에서 큰 패킷 유실 확인), 내부 apt 미러 고정, SSH 키만 허용, 역할별 패키지.
+- VM 안 설정도 코드: `config/deploy.sh init|wait|db|cache|web|ops|loadgen|all`이 Terraform output에서 주소를 읽어 ops-1 배스천 경유로 `config/roles/*.sh`를 실행한다. 비밀번호 5개는 `openssl rand`로 만들어 `config/.generated/secrets.env`(600, 저장소 제외)에만 두고 표준 입력으로 넘긴다. DB 단계는 실제 상태를 물어 주 서버를 판별하고, 쓰기 가능한 주 서버를 대기 서버로 다시 만들려 하면 멈춘다(`FORCE_REBUILD=yes`가 있어야 진행).
+
+재현 절차(전제: macOS, Terraform ≥ 1.5, Node.js · npm, Python 3, 학교 VPN):
+```bash
+(cd app &amp;&amp; npm ci)                             # 앱 의존성(VM은 외부 npm에 접근 불가 → Mac에서 묶어 보냄)
+cd terraform &amp;&amp; terraform init
+cp terraform.tfvars.example terraform.tfvars   # API 키 등 직접 입력
+../scripts/plan-check.sh                       # fmt · validate · plan · 정책 검사, 통과 시 tf.plan 생성
+terraform apply -parallelism=1 tf.plan
+cd .. &amp;&amp; config/deploy.sh all                  # cloud-init 대기 → DB 복제 · 캐시 · 앱 · 모니터링 · 백업 · 감시 · k6
+curl http://&lt;LB 공인 IP&gt;/healthz
+```
+
+**destroy 후 처음부터 재현 실측** (12/01, `evidence/deploy/rebuild-*`):
+
+| 단계 | 시각(KST) | 소요 | 결과 |
+| --- | --- | --- | --- |
+| destroy(정책 검사 후, 24개) | 10:45:53\~10:50:39 | 286초 | `24 destroyed` |
+| plan-check → apply(24개) | 10:50:39\~10:55:23 | 13초 + 271초 | 정책 FAIL 0, `24 added` |
+| cloud-init 대기 | \~10:58:00 | 약 157초 | 7대 중 6대 완료 · MTU 1450(loadgen-1은 아래) |
+| (수동 확인 · 명령 사이 간격) | 10:58:00\~10:59:44 | 약 104초 | — |
+| `config/deploy.sh all` | 10:59:44\~11:00:18 | 34초 | DB 주 · 대기 streaming, 캐시, web 2대, 모니터링 · 백업 · 감시 |
+| 스모크 테스트 | 11:00:30 | — | LB 분산 3 : 3, 동시 예약 20건 → 201 1 · 409 19, 복제 반영, 외부 차단 확인, 감시 대상 up 10 · unknown 2 · down 1 |
+
+apply 시작부터 스모크 통과까지 **약 9분 38초**(대기 포함)였다. 재현 중 감시 기본값이 개선 전 값으로 남아 있던 것과, 새 DB 2대가 모두 빈 단독 서버일 때 주 서버 판별이 막히는 것을 발견해 `deploy.sh`를 고쳤다. 부하 발생기(loadgen-1)는 VM이 Running인데 SSH가 거부되는 상태로 떠서(원인 미확인, 콘솔 로그 접근 불가) Terraform으로 이 VM만 교체했다(`apply-7-loadgen-replace.log`, 27초) — 이후 감시 대상 13/13 up. 검증 뒤 수정한 코드는 `deploy.sh all`을 한 번 더 실행해 적용했다(50초, 기존 상태에서도 안전하게 재실행됨, `redeploy-after-review.log`).
+
+### 3.2 정적 분석과 정책 검사
+| 도구 | 결과 | 조치 |
+| --- | --- | --- |
+| `terraform fmt` · `validate` | 통과(재현 시험 때 다시 확인) | — |
+| tflint (preset all, 공식 컨테이너, 버전은 실행 기록 기준) | 11/11: 1차 3건(모듈 provider 버전 · required_version 없음, 루트 main.tf 없음) → 2차 0건. **12/01 최종 코드(TFLint 0.66.0, 하위 모듈 포함): 0건** | 모두 수정 (`evidence/static/tflint-1.txt`, `tflint-2.txt`, `tflint-3.txt`). 위반 사본(required_version 삭제)에서 1건 · 종료 코드 2로 잡힘 |
+| Trivy 0.56.2 → 0.76.2 (12/01 최종 코드) | Misconfigurations 0 | CloudStack 리소스용 내장 규칙이 없어 사실상 검사 대상 없음 (`evidence/static/trivy.txt`, `trivy-2.txt`) |
+| Checkov 3.2.255 → 3.4.11 (12/01 최종 코드) | 기본 규칙: 결과 없음 / **사용자 정책 3개: 통과 5 · 실패 0** | 기본 규칙에 CloudStack이 없어 사용자 정책(`terraform/policies/checkov/`)을 만듦: VM expunge, Redundant VPC, 외부 SSH 22번 금지. 위반 사본(expunge=false · 포트 22)에서 **실패 4 · 종료 코드 1**로 잡힘 (`checkov-2.txt`, `checkov-negative-2.txt`) |
+| **Policy as Code** (`terraform/policies/check_plan.py`) | 실제 plan 8개 규칙 PASS | 아래 |
+
+Policy as Code는 plan JSON을 검사하는 Python 표준 라이브러리 스크립트로 만들었다(conftest 설치가 에이전트 안전 정책에 막혀 대체). `scripts/plan-check.sh`는 이전 plan을 먼저 지우고, plan이 실패하거나 정책을 어기면 plan 파일을 지워 apply할 수 없게 한다. plan JSON에는 API 키가 들어 있어 파일로 저장하지 않고 파이프로만 넘긴다.
+
+| 규칙 | 내용 | 계기 |
+| --- | --- | --- |
+| P1 | 외부 인바운드는 /32만, 0.0.0.0/0 금지 | 접근 경로 최소화 |
+| P2 | 0.0.0.0/0 이그레스 허용은 NTP만 | 반출 경로 최소화 |
+| P3 | 모든 VM `expunge = true` | 11/30 import한 VM이 Destroyed로 남아 이름 충돌(ai-log) |
+| P4 | VM 합계 ≤ 16 vCPU · 32GiB | 다른 과목 VM 몫 보호 |
+| P5 | Redundant VPC | 가상 라우터 이중화 유지 |
+| P6 | web ≥ 2대 | 이중화 유지 |
+| P7 | DB VM · VPC 삭제/교체는 `ALLOW_DESTROY=1`일 때만 | 데이터 보호 |
+| P8 | 계층마다 이그레스 전체 거부 규칙 | 11/30 이그레스가 실제로 열려 있던 것을 발견(5.2절) |
+
+위반 실증: DB 오퍼링을 XLarge로 바꾼 plan → P4 FAIL(22 vCPU · 44GiB &gt; 16 · 32)로 막힘(`evidence/static/policy-check-negative-1.txt`). 단위 시험 10개(정상 plan 1 + 규칙별 위반 사례 9) 통과(`policy-unittest-2.txt`). 정책이 잡지 못하는 것(이그레스 규칙의 번호 순서, 넓은 비공인 대역 허용 등)은 9장 남은 위험에 적었다.
+
+---
+
+## 4. 측정 결과
+
+### 4.1 부하 테스트와 병목 분석
+도구: k6 v2.4.0(loadgen-1), 도착률 고정, 요청 비율 조회 90% · 로그인(쓰기) 5% · 예약(쓰기, 대부분 409) 5% (`tests/load/ramp.js`). **실패**는 5xx와 연결 실패(`server_errors`)다. k6 기본 지표 `http_req_failed`는 409를 실패로 세므로 쓰지 않는다(평상시 측정의 `http_req_failed` 5.1%는 대부분 정상적인 예약 충돌 409).
+
+| 측정 | 결과 | 근거 |
+| --- | --- | --- |
+| 평상시 초당 50건 · 30분 | 90,499건, **실패 0**, p50 7.9ms · **p95 10.1ms** | `evidence/slo/`, 캡처 c3 · c4 |
+| LB 경유 초당 100 · 200 · 300 · 400건 | 실패 0, p95 6.7\~11.5ms | `evidence/load/lb-limit/` |
+| LB 경유 초당 600건 | 596/s, 실패 0, **p95 62.5ms**, 처리 못 한 요청 138 | 〃 |
+| LB 경유, 쉰 뒤 초당 800건(변경 전 3회) | 611\~785/s, **p95 0.9\~2.2초**, 실패 0\~0.9% | `evidence/load/baseline/` |
+| 같은 부하(쉰 뒤 800/s), 왕복 줄이기 · 계측 적용 후 | 190/s, p95 5.0초, 실패 97% → **부하 중 시작된 LB 4분 45초 무응답 뒤 자연 회복** | `evidence/load/instrumented/`, 캡처 c1 |
+| web-1 직접 초당 1,600건 | **실패 0, p95 25.9ms**, web-1 CPU 약 100% | `evidence/load/direct/`, 캡처 c2 |
+| web-1 직접 초당 2,400건 | 1,797/s, 실패 10.6% → 한계 | 〃 |
+
+**병목 1 — nginx 파일 디스크립터(해결).** 초당 3,200건 목표에서 web-2 nginx가 `socket() failed (24: Too many open files)`를 냈다(`worklog.md` 11/30 기록, 원본 nginx 로그는 VM 재생성으로 남지 않음). `worker_connections 4096`인데 프로세스 한도가 기본 1024였다. `worker_rlimit_nofile 16384`로 올린 뒤 같은 오류는 다시 나지 않았다(고부하 때 web CPU는 캡처 c5).
+
+**병목 2 — 가상 라우터 LB(위치 확인, 내부 원인은 추정).** 처음에는 &quot;쓰기만 1초대로 느리다&quot;는 nginx 로그를 보고 DB 왕복을 의심해 예약 생성을 DB 함수로(왕복 5회 → 1회), 로그인을 한 문장 upsert로(2회 → 1회) 바꿨지만 결과가 10ms \~ 3.7초로 흔들렸다. 앱에 계측(이벤트 루프 지연 · DB 풀 대기 · 쿼리 시간, `app/stats.js`)을 넣어 다시 재 보니:
+- 앱은 한가했다: 이벤트 루프 지연 p99 10\~21ms, 풀 대기 0, 받은 요청이 목표보다 훨씬 적음(쿼리 평균은 31\~55ms, 시작 직후 2초만 316ms).
+- loadgen에 SYN 재전송 54,693회, web에는 접속 대기열 넘침 0(`worklog.md` 11/30 기록) → 연결이 그 사이(가상 라우터)에서 버려짐.
+- 같은 부하(초당 50건, 약 20초)에서 web 직접은 요청 999건에 새 연결 201개(가상 사용자 200명이 재사용), **LB 경유는 999건에 새 연결 1,000개**, 응답 헤더 `connection: close`(LB 경유: `evidence/load/instrumented/conn-reuse-lb.txt`, web 직접: `docs/worklog.md` 11/30 기록).
+
+즉 이 LB는 요청마다 연결을 닫아 &quot;초당 요청 = 초당 새 연결&quot;이 되고, 라우터의 연결 처리가 먼저 무너진다(라우터 내부는 학생 계정에서 볼 수 없어 메커니즘은 추정). 1초 · 3초 단위 지연이 TCP 재전송 간격과 맞는 것도 이 해석과 일치한다(추정). 600/s에서 지연 꼬리가 길어지기 시작해 **운영 한계를 초당 약 400건으로 정했다(판단)** — web 한 대(초당 1,600건)의 약 1/4. 왕복 줄이기는 병목은 아니었지만 쓰기 경로를 단순하게 만들어 유지했다.
+
+**캐시 효과(12/01, 같은 부하를 캐시 켬 / 끔으로, `scenarios/cache-compare.sh`, `evidence/cache/`):**
+
+| 부하 | 캐시 | 적중률(Valkey keyspace) | DB 커밋 수 | 조회 p50 / p95 | 실패 |
+| --- | --- | --- | --- | --- | --- |
+| LB 경유 초당 50건 · 3분(9,000건) | 켬 | 99.3%(적중 8,068 · 실패 60) | 1,608 | 9.5 / 11.6ms | 0 |
+| 〃 | 끔 | — | 9,194(약 5.7배) | 9.0 / 11.3ms | 0 |
+| web-1 직접 초당 800건 · 1분(약 4.8만 건) | 켬 | 99.9%(적중 43,163 · 실패 27) | 4,867 | 4.8 / **22.4ms** | 0 |
+| 〃 | 끔 | — | 47,499(약 9.8배) | 4.2 / **394.6ms** | 0 |
+
+평상시 부하에서는 지연 차이가 없고 DB 부하만 약 1/6로 준다. 부하가 커지면 캐시가 없을 때 조회 p95가 약 18배(22.4 → 394.6ms) 나빠져, 캐시는 처리 한계 근처에서 지연을 지키는 역할을 한다. DB 커밋 수에는 감시 · 백업 · healthz 확인도 섞여 있어 조회 수와 정확히 같지는 않다.
+
+### 4.2 장애 주입과 페일오버 측정
+방법(`scenarios/s1/`): loadgen 또는 Mac에서 0.2초마다 LB로 쓰기를 보내며(요청 제한 3초) 장애를 넣고, 성공 응답을 받은 쓰기가 새 주 서버에 있는지 대조한다. **쓰기 중단 = 첫 실패 요청을 보낸 시각 → 그 뒤 첫 성공 요청을 보낸 시각**(요청 제한이 3초라 오차 최대 약 3초). **감지 → 승격 = 감시 스크립트의 첫 실패 기록 → 승격 완료 기록**.
+
+| 장애 | 감지 → 승격 | 쓰기 중단 | 실패 / 요청 | 손실 |
+| --- | --- | --- | --- | --- |
+| 주 DB 정상 종료(`systemctl stop`, 감시 1초 · 5회) | 4.6초 | 약 5.0초 | 20 / 387 | 0 / 367 |
+| 주 DB 네트워크 단절, 개선 전(감시 1초 · 5회) | 12.6초 | **약 14.9초** | 7 / 463 | 0 / 456 |
+| 주 DB 네트워크 단절, 개선 후(감시 0.5초 · 3회 · 판정 1초, 앱 쿼리 제한 2초) | 3.5초 | **약 4.4초** | 2 / 492 | 0 / 490 |
+| 같은 조건, 검증 반영 코드로 재측정(12/01) | 3.4초 | 약 6.4초 | 2 / 488 | 0 / 486 |
+| 가상 라우터 재생성(`restartVPC cleanup=true`, 117초) | — | 약 9.6초 | 3 / 954 | — |
+| 가상 라우터 재시작(V7, 1초 간격 TCP 확인) | — | 전환당 최대 약 4.0초 · 3.4초(마지막 성공 → 다음 성공 기준 상한) | LB 2 · SSH만 1 / 134 (`evidence/vpc-test/v7-probe.log`) | — |
+
+개선 후 두 측정의 차이(2.0초)는 프로브 요청 제한(3초)보다 작아 측정 단위 안의 차이로 본다(추정). 6.4초 회차의 실패 2건은 모두 3초 시간 초과, 4.4초 회차는 시간 초과 1 · 500 1이었다. 이전 주 서버가 다시 켜지면 감시 스크립트가 0.4\~1.4초 안에 `default_transaction_read_only = on`으로 바꿨고(펜싱), 앱 · 백업 · 비밀번호 교체 스크립트는 읽기 전용인 서버를 주 서버로 고르지 않고, 앱은 이미 붙어 있는 서버도 5초마다와 `/healthz` 때 다시 확인해 대기 · 펜싱 상태면 주 서버를 다시 찾는다(2차 검증 뒤 추가). 다만 이 펜싱은 감시 서버가 이전 주 서버에 접속할 수 있을 때만 걸리고, 세션에서 설정을 바꾸면 우회할 수 있어 강제 차단은 아니다(9장 남은 위험).
+
+### 4.3 SLI · SLO
+| SLI | 측정 방법 | SLO | 평상시 30분(초당 50건, 11/30 22:33\~23:04) | 판정 |
+| --- | --- | --- | --- | --- |
+| 가용성 | blackbox(ops-1 → LB `/healthz`, 5초 간격) 성공률 | 월 99.5% | 360/360 = 100% | 이 구간 충족 |
+| 조회 지연 | k6 조회 요청 p95 | 200ms 이하 | 8.9ms | 이 구간 충족 |
+| 서버 오류 없는 응답 비율 | k6 `server_errors`(5xx · 연결 실패) | 99.9% 이상 | 100% (0 / 90,499) | 이 구간 충족 |
+| DB 장애 RTO | 장애 주입 쓰기 중단 | 30초 이내 | 4.4\~6.4초(2회) | 충족 |
+
+판정은 30분 구간 1회 측정 기준이며 월 단위 달성은 검증하지 않았다. 부하 · 장애 시험이 몰린 최근 85분(11/30 21:08\~22:33)의 LB 성공률은 93.7%였다(`evidence/load/slo-window-1.txt`, 캡처 c1). LB 과부하 한 번(4분 45초)만으로 월 오류 예산(3시간 36분)의 약 2%를 쓴다. 그래서 운영 한계를 초당 400건으로 정하고, 이를 넘는 성장은 8.2절의 구조 변경이 필요하다.
+
+### 4.4 백업 · 복구 (RPO · RTO)
+- 백업: ops-1 cron 15분마다 쓰기 가능한 주 서버(복구 중 아님 · 읽기 전용 아님)를 찾아 `pg_dump -Fc`(약 0.4\~0.6초, 약 400\~490KB), 96개 보관. 펜싱된 이전 주 서버는 건너뛴다(검증 뒤 수정).
+- 복원 시험: 최신 덤프 전송 3.55초 + `pg_restore` 0.35초 → **데이터 복원 RTO 약 4초**(이 데이터 크기 기준, 앱 전환 시간 제외), 원본과 행 수 · 최종 시각 일치(`evidence/backup/restore-test-1.txt`).
+- RPO 실측: 계속 쓰기 중 11/30 22:30 정기 백업 → 1분 51초 뒤 그 백업으로 복원 시 **484건 손실**(`rpo-result.txt`). 백업만으로 복구하는 논리 사고의 RPO는 &quot;마지막 백업 이후&quot;(최대 15분)이다. 서버 장애는 복제로 측정상 손실 0(4.2절)이지만 비동기 복제라 보장은 아니다.
+
+---
+
+## 5. 보안
+
+### 5.1 접근 제어 · 최소 권한 · 네트워크 분리
+- 외부 진입은 두 곳뿐: LB :80(서비스), 포트포워딩 :2222 → ops-1:22(관리자 출발지 /32만). 다른 VM은 ops-1을 거쳐서만 SSH, 키 인증만(`ssh_pwauth: false`).
+- 계층 ACL(`terraform/network.tf`): web은 80(관리자 /32 · VPC 대역) · 22/9100(ops에서), data는 5432/6379(web에서) · 5432(data 안 복제) · 22/5432/9100/9187(ops에서: 관리 · 백업 · 수집). 허용 · 차단을 실제로 시험(V2: 허용 = refused, 차단 = timeout).
+- DB 역할: 앱 `laundry`(자기 DB만), 복제 `replicator`, 감시 `failover`(슈퍼유저 아님 — `pg_promote` · `pg_reload_conf` 실행과 한 파라미터 ALTER SYSTEM만), exporter `prometheus`(pg_monitor, 로컬 소켓). 한계: 백업이 앱 계정을 써서 ops 대역에 앱 계정 접속이 열려 있다(읽기 전용 백업 계정으로 나누는 것이 남은 일).
+- 앱: 127.0.0.1에서만 받고 전용 계정 + systemd `ProtectSystem=strict` · `NoNewPrivileges`.
+
+### 5.2 이그레스(외부 반출) 차단 — 설계와 실제가 달랐던 부분
+설계에는 &quot;이그레스는 VPC 내부 + 미러 + NTP만&quot;으로 적었지만, 11/30 22:34에 확인해 보니 web-1 · db-2에서 `github.com` · `pastebin.com`이 200이었다(`evidence/s4/egress-check-1.txt`). 사용자 ACL은 거부 규칙이 없으면 이그레스를 허용했고, 정책 P2도 허용 규칙만 봐서 통과시켰다. 계층마다 이그레스 전체 거부 규칙을 허용 규칙 뒤 번호로 추가하고(provider가 규칙 번호를 지정하지 못해 생성 순서로 고정), 정책 P8을 만들었다. 이후 3계층 모두 외부 차단 · 미러 허용을 확인했다. 감시와 부하 발생기를 위해 ops 계층에만 LB 공인 주소 TCP 80을 허용했다(거부 규칙을 다시 만들어 뒤 번호로 보냄).
+
+### 5.3 Terraform 정적 분석과 조치
+3.2절. tflint 3건 조치 · 최종 코드 0건, Checkov 사용자 정책 3개(통과 5, 위반 사본 실패 4), PaC 8개 규칙과 단위 시험, 위반 plan 차단 실증.
+
+### 5.4 시크릿 관리와 라이선스
+- API 키는 사람이 직접 발급해 `terraform.tfvars`(600)와 일회용 `tf.plan`(사용 후 삭제)에만 있고 AI 대화 · 화면에 넣지 않았다. 서비스 비밀번호는 무작위 생성 후 출력하지 않으며, 원격에는 표준 입력으로만 넘긴다(검증에서 sudo 명령줄에 비밀번호가 들어가던 두 곳을 찾아 고침).
+- gitleaks 8.30.1: 기준선 시점(커밋 13개) 이력 유출 0건(`evidence/s4/gitleaks/baseline-repo.json`), 이후 커밋 전 검사 훅(`.githooks/pre-commit`)으로 커밋마다 자동 검사(현재까지 모두 no leaks). 작업 폴더에서 잡힌 14건은 모두 저장소 제외 파일이며 제출 zip은 `git archive`로 추적 파일만 묶는다.
+- 사용한 오픈소스와 라이선스는 `THIRD_PARTY.md`(PostgreSQL License, BSD, MIT, ISC, Apache-2.0, MPL-2.0(tflint), GPL-3.0(bc), HPND(Pillow), Terraform BUSL-1.1, k6 AGPL-3.0은 도구로 실행만 하고 제출물에 넣지 않음).
+
+---
+
+## 6. 시나리오 대응
+
+### 6.1 S1 장애: 주 DB 서버 다운(네트워크 단절)
+- **상황 · 목표:** 주 DB 서버가 응답하지 않는다(5432 포트를 `iptables`로 막아 서버 다운과 비슷한 상황을 재현). 목표: 쓰기 중단 30초 이내, 응답받은 쓰기 손실 0건, 주 서버 2개 금지.
+- **타임라인(개선 전, 11/30 KST):**
+
+| 시각 | 본 것 | 한 것 |
+| --- | --- | --- |
+| 22:20:37.5 | — | db-2(주) 5432 차단 |
+| 22:20:37.7 | 쓰기 첫 실패 | — |
+| 22:20:39.7 | 감시 1회째 실패 | 감시 스크립트가 5회 연속 실패를 기다림 |
+| 22:20:51.9 | 5회째 실패 | 대기 서버 정상 확인 |
+| 22:20:52.0 | — | 자동 승격 시작 |
+| 22:20:52.4 | 승격 완료(db-1) | 앱이 주 서버를 다시 찾음 |
+| 22:20:52.6 | 쓰기 다시 성공 | — |
+| 22:21:40.2 | 차단 해제 | — |
+| 22:21:40.5 | 이전 주 서버 응답 | 펜싱(읽기 전용) |
+
+- **원인:** libpq는 연결 제한을 2초 미만으로 줄 수 없어 확인 1회가 약 3초 → 5회면 약 12초. 앱은 응답 없는 서버에 쿼리가 묶였다.
+- **조치 · 설계 변경:** 감시를 0.5초 간격 · 3회 · `timeout 1`로, 앱에 `query_timeout` 2초 + 시간 초과도 주 서버 재탐색 대상. **Terraform 변경은 없고** VM 설정 코드(`config/roles/ops.sh`, `config/deploy.sh`)와 앱(`app/db.js`)을 바꿨다(커밋 94a6da5). 이후 코드 검증에서 승격 명령이 판정용 1초 제한에 걸려 상태 저장 · 펜싱이 빠질 수 있는 문제를 찾아, 승격만 35초 제한 + 결과 재확인으로 고쳤다.
+- **전후 수치:** 쓰기 중단 **14.9초 → 4.4초**(검증 반영 후 재측정 6.4초), 실패 7 → 2건, 손실 0 → 0건(`evidence/s1/before-partition`, `after-partition`, `after-review-partition`).
+- **포스트모템:** 근본 원인은 &quot;감지 시간 = 확인 간격 × 횟수 × 확인 제한 시간&quot;을 측정 없이 정한 것이다. 재발 방지는 감지 시간 예산을 SLO(30초)에서 거꾸로 나눠 정하고, 판정을 짧게 할수록 커지는 오탐 위험(가상 라우터 전환 끊김 최대 약 4초)을 &quot;대기 서버도 안 보이면 승격하지 않음&quot; 조건으로 줄이는 것이다. 남은 위험: 라우터가 복구되는 순간이 어긋나 멀쩡한 주 서버가 있는데 승격하는 경우, ops-1과 주 서버 사이만 끊기는 비대칭 단절(이때는 펜싱도 걸리지 않아 주 서버 2개가 될 수 있음).
+
+### 6.2 S4 보안 사고: 앱 DB 비밀번호 유출
+- **상황 · 목표:** 앱 DB 비밀번호가 Git에 커밋돼 유출됐다고 본다(더미 값으로 재현). 목표: 탐지 후 교체 · 이전 값 무효화, 교체 중 쓰기 실패 5건 이하, 서버에서 외부로 보낼 경로 0, 같은 사고의 커밋 단계 차단.
+- **타임라인(KST):**
+
+| 시각 | 본 것 | 한 것 |
+| --- | --- | --- |
+| 11/30 22:34 | 서버에서 github.com · pastebin.com 접속 가능(유출 값으로 외부 반출 가능한 상태) | 원인 확인: 계층 ACL에 거부 규칙 없음 |
+| 11/30 23:04 | — | 이그레스 거부 규칙 3개 apply 시작(Terraform, 정책 P8 추가) |
+| 12/01 00:05 | 가상 라우터 작업 지연으로 2개 규칙이 Terraform 시간 초과 | — |
+| 12/01 01:40\~01:50 | 실제로는 4개 규칙 모두 적용 · 3계층 외부 차단 확인 | State를 실제 규칙 ID와 맞춤(plan `No changes`) |
+| 12/01 01:46:54 | — | 교체 방식 A(web 먼저 재시작 → DB 나중) 실행 |
+| 12/01 01:46:56\~01:47:02 | 쓰기 실패 22건(500 18 · 502 4) | DB 비밀번호 변경 뒤 회복, 이전 값 거부 확인 |
+| 12/01 01:48:45 | — | 교체 방식 B(DB 먼저 → web 한 대씩 확인) 실행 |
+| 12/01 01:48:47\~01:48:51 | 쓰기 실패 4건(502, web 재시작 순간) | 이전 값 거부 확인, 백업 계정 정보 갱신 |
+| 12/01 10:21\~10:26 | — | 가상 라우터 재생성 뒤 ops → LB만 허용 추가, 외부 차단 유지 확인 |
+| 12/01 10:27:50 | 복제 저장소에서 더미 비밀 커밋 → gitleaks 2건 탐지(커밋 뒤에야 발견) | 커밋 전 검사 훅 설치 |
+| 12/01 10:27:52 | 같은 커밋 시도가 훅에 막힘(0.3초) | 실제 저장소에도 훅 적용 |
+
+- **조치와 전후 수치:**
+
+| 단계 | 개선 전 | 개선 후 |
+| --- | --- | --- |
+| 탐지 | 사람이 검사를 돌려야 발견, 이미 이력에 남음 | pre-commit 훅이 **커밋 전에 차단**(0.3초) |
+| 비밀번호 교체(`config/rotate-db-password.sh`) | web 먼저 → DB 나중: **실패 22건**, 첫 실패 → 다음 성공 약 5.8초 | DB 먼저 → web 한 대씩 확인: **실패 4건**, 같은 기준 약 3.8초 구간에 흩어짐 |
+| 이전 비밀번호 | — | 두 방식 모두 `password authentication failed`로 거부 확인 |
+| 외부 반출 | github.com · pastebin.com 접속 가능 | 3계층 차단(미러 · NTP · ops→LB만 허용), 정책 P8 |
+
+Terraform 변경 내역(`terraform/network.tf`, 발췌):
+```hcl
+resource &quot;cloudstack_network_acl_rule&quot; &quot;egress_deny&quot; {
+  for_each = var.tier_cidrs
+  acl_id   = cloudstack_network_acl.tier[each.key].id
+  rule {
+    action       = &quot;deny&quot;
+    cidr_list    = [&quot;0.0.0.0/0&quot;]
+    protocol     = &quot;all&quot;
+    traffic_type = &quot;egress&quot;
+  }
+  depends_on = [cloudstack_network_acl_rule.tier]   # 허용 규칙 뒤 번호가 되도록
+}
+```
+- **포스트모템:** 근본 원인은 (1) 커밋 시점 검사가 없었고, (2) &quot;막혀 있을 것&quot;이라는 설계를 실제로 시험하지 않았다는 것이다. 재발 방지는 커밋 훅, 이그레스 거부 + 정책 P8, 그리고 차단 설계는 &quot;허용되는 것&quot;과 &quot;막혀야 하는 것&quot;을 둘 다 시험하는 확인 절차다. 남은 4건의 실패는 재시작 중인 web으로 LB가 보낸 요청이다. 가상 라우터 LB에서 대상을 빼는 작업 속도는 재지 않았고, 그날 밤 ACL 규칙 하나에 30분 넘게 걸린 일이 있어 드레인을 넣지 않았다(추정 판단). 로그인 역할 두 개를 번갈아 쓰면 재시작 없이 교체할 수 있다(남은 일).
+
+---
+
+## 7. AI 활용
+- 도구: Claude Code(터미널 에이전트). 사전에 작업 규칙(키를 대화에 넣지 않음, 다른 과목 VM 손대지 않음, apply · destroy 전 plan 원문 확인 · 승인, 실행 전후 검증)을 정해 두고 그 안에서 쓰게 했다(`ai-log.md`).
+- 맡긴 일: 안내서 분석, 설계 · Terraform · 설정 스크립트 · 앱 수정 · 측정 스크립트 작성, 장애 진단, 기록. 확인 방법은 fmt · validate · tflint · 정책 시험, 실제 실행 출력, CloudStack 이벤트, 측정값 대조였다.
+- **검증 하네스:** 제출 전에 분야를 나눈 검증 에이전트 4개(리포트 사실 · 수치, 채점 기준, 보안 · 제출물, 코드 · 재현성)를 읽기 전용으로 동시에 돌렸다. 리포트 수치 약 90개가 원본과 일치했고, 시각 표기 오류 · 정의가 섞인 수치 · 과장 표현 22건, 코드의 데이터 삭제 · 주 서버 2개 위험(승격 제한 시간, 펜싱을 모르는 판정, 대기 재구성 안전장치 없음) 등을 찾아 고친 뒤 S1을 다시 측정했다(`docs/worklog.md` 12/01).
+- AI가 틀린 사례(총 12건 중 대표): ① 다중 호스트 DB 연결을 지원하지 않는 드라이버를 전제로 설계, ② 이그레스 차단을 확인하지 않고 &quot;기본 거부&quot;로 기록, ③ import한 VM 교체 때 expunge 누락으로 이름 충돌, ④ 부하 지연을 DB 왕복 문제로 잘못 해석(계측 뒤 LB로 정정), ⑤ DB 장애 때 web이 모두 종료되는 코드(사전 검증).
+- 규칙 위반 기록: 에이전트 자동 승인 모드를 사용한 기간과, 그 기간에 승인 없이 실행한 작업 3건을 그대로 적었다(안내서 &quot;AI 활용과 보안 — 지킬 것&quot;과 어긋남).
+
+---
+
+## 8. 비용과 상용화 검토
+
+### 8.1 비용 구조 (상용 클라우드로 옮길 때의 추정)
+Solid Cloud는 학교 자원이라 비용이 없다. 같은 구성을 AWS 서울 리전 온디맨드로 옮긴다고 가정하고 컴퓨트만 추정했다(가격은 제3자 가격 집계 사이트 기준, AWS 공식 가격표로 확인하지 않음). t3.small은 2 vCPU라 Small(1 vCPU)보다 크지만 메모리가 같은 가장 가까운 형이다.
+
+| 항목 | 대응 | 시간당 | 월(730시간) |
+| --- | --- | --- | --- |
+| web × 2, cache, ops (Small 1 vCPU · 2GiB) | t3.small × 4 | $0.026 × 4 | 약 $75.9 |
+| db × 2 (Medium 2 vCPU · 4GiB) | t3.medium × 2 | $0.052 × 2 | 약 $75.9 |
+| 합계(부하 발생기 제외) | | | **약 $152 / 월** |
+
+LB, 디스크, 공인 IP, 데이터 전송, 백업 저장은 포함하지 않았다(가격 미확인). 50실 기준 **사용자 1명당 약 $3 / 월**(컴퓨트만)이다. 고시원 규모에서는 과한 구성이며, 상용화한다면 여러 고시원을 한 시스템에서 받는(멀티 테넌트) 방식이어야 1인당 비용이 내려간다.
+
+### 8.2 규모가 커질 때 바뀌는 점과 위험
+- **LB가 먼저 막힌다:** LB 경유 운영 한계는 초당 약 400건으로 web 한 대 용량의 1/4이다. 연결을 재사용하는 LB(관리형 L7 LB 또는 nginx LB 이중화)로 바꿔야 web 추가가 의미가 있다.
+- **web 수평 확장:** 앱은 상태가 없고 VM 수는 Terraform 변수(`web_count` 2\~4)로 늘린다. 다만 지금 `config/deploy.sh`는 web-1 · web-2만 설정하므로 늘리려면 설정 단계도 목록을 읽게 고쳐야 한다.
+- **DB는 쓰기 확장이 어렵다:** 단일 주 서버. 읽기는 캐시와 대기 서버 읽기 분산으로 늘릴 수 있다.
+- **운영 위험:** 단일 존, 단일 ops 서버, 가상 라우터 상태 이상(이번 과제에서 3번: 규칙 적용 멈춤, 과부하 무응답, 작업 지연) — 상용에서는 관리형 서비스나 다중 존이 필요하다.
+
+---
+
+## 9. 회고
+- **잘된 점:** 측정으로 가설을 바로잡았다. &quot;DB 왕복이 병목&quot;이라는 첫 해석을 계측으로 뒤집어 LB 연결 처리라는 병목 위치를 찾았다. 장애 시나리오는 개선 전후 수치(14.9 → 4.4초, 22 → 4건)로 남겼다. 처음부터 재현해 보고, 검증 에이전트로 다시 보면서 설정 코드의 버그를 여러 개 찾았다.
+- **아쉬운 점:** 설계 단계에서 &quot;막혀야 하는 것&quot;을 시험하지 않아, 설계(11/11)부터 11/30에 시험하기 전까지 이그레스가 열려 있는지 확인하지 않았다. 클라우드 쪽 비동기 작업(가상 라우터)이 느리거나 멈추는 경우를 예상하지 못해 apply가 중간에 끊기는 일이 반복됐다.
+- **남은 위험 · 일:** 비대칭 단절 때 펜싱이 걸리지 않는 문제(주 서버 판정을 감시 서버 한 곳에서만 함), 대기 서버가 2GB 넘게 밀려 복제 슬롯이 무효화되면 `deploy.sh db`가 &quot;이미 대기 서버&quot;로 보고 건너뛰는 문제(수동 재구성 필요), PostgreSQL이 멈춘 서버는 상태를 물을 수 없어 대기 재구성 안전장치가 걸리지 않는 문제, 이그레스 거부 규칙의 번호 순서를 정책이 검사하지 못함(provider 0.5.0에 규칙 번호 속성 없음), LB 드레인, 백업 전용 계정, 비밀번호 무중단 교체(역할 2개 교대), 감시 오탐률 장기 측정.
+
+---
+
+## 부록: 캡처 (Prometheus, 시간축 UTC = KST − 9시간, 범례는 IP 대신 이름)
+
+**c1. LB `/healthz` 감시 — 과부하 중 시작된 4분 45초 무응답(11/30 21:57\~22:02 KST)**
+![c1](../evidence/captures/c1-lb-overload-outage.png)
+
+**c2. VM별 CPU — web-1 직접 부하(초당 200 → 1,600 → 2,400건)에서 web-1만 약 100%**
+![c2](../evidence/captures/c2-cpu-direct-load.png)
+
+**c3 · c4. 평상시 초당 50건 30분 — LB 감시 성공 계속 1, 응답 시간**
+![c3](../evidence/captures/c3-slo-steady-probe.png)
+![c4](../evidence/captures/c4-slo-steady-duration.png)
+
+**c5. VM별 CPU — LB 경유 고부하(초당 800\~3,200건)에서 web 2대 약 100%**
+![c5](../evidence/captures/c5-cpu-lb-ramp.png)
+</script>
+<script>
+  const src = new DOMParser().parseFromString(document.getElementById('md').textContent, 'text/html').documentElement.textContent;
+  const r = new marked.Renderer();
+  const code = r.code.bind(r);
+  r.code = (c, lang) => lang === 'mermaid' ? '<div class="mermaid">' + c + '</div>' : code(c, lang);
+  document.getElementById('content').innerHTML = marked.parse(src, { renderer: r });
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral', fontFamily: 'Apple SD Gothic Neo, sans-serif' });
+  mermaid.run().then(() => document.body.setAttribute('data-ready', '1'));
+</script></body></html>

@@ -1,0 +1,12 @@
+== 개선 전: 훅 없음
+01:27:50.260 사고: 더미 비밀 값이 든 설정 파일을 커밋
+01:27:50.350 커밋 성공: ffe2a4c 앱 로컬 설정 추가(사고 재현: 더미 비밀 값)
+01:27:50.375 탐지: gitleaks git 검사(사람이 실행해야 함)
+10:27AM WRN leaks found: 2
+  - generic-api-key config/app.env.local ffe2a4c DB_PASSWORD=REDACTED
+  - aws-access-token config/app.env.local ffe2a4c REDACTED
+
+== 개선 후: pre-commit 훅(gitleaks --pre-commit --staged)
+01:27:52.458 같은 파일 커밋 시도
+  10:27AM WRN leaks found: 2
+01:27:52.772 커밋 차단됨(이력에 들어가지 않음)

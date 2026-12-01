@@ -1,0 +1,4 @@
+avg_over_time(probe_success{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[30m] @ 1796047410) http://10.0.x.x/healthz 1
+count_over_time(probe_success{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[30m] @ 1796047410) http://10.0.x.x/healthz 360
+quantile_over_time(0.95, probe_duration_seconds{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[30m] @ 1796047410) http://10.0.x.x/healthz 0.01023203175
+max_over_time(probe_duration_seconds{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[30m] @ 1796047410) http://10.0.x.x/healthz 1.2551204839999999

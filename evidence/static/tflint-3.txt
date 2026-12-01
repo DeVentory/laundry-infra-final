@@ -1,0 +1,12 @@
+# tflint(공식 컨테이너 ghcr.io/terraform-linters/tflint, preset all) · 최종 코드 · 2026-12-01 12:05:03
+# 비밀 값이 든 tfvars · state를 빼고 코드만 복사해 검사
+exit=0
+
+# 하위 모듈에도 같은 설정(preset all) 적용: --recursive --config /data/.tflint.hcl
+exit=0
+
+# 위반 실증: 사본의 versions.tf에서 required_version 삭제
+1 issue(s) found:
+
+versions.tf:1:1: Warning - terraform "required_version" attribute is required (terraform_required_version)
+exit=2

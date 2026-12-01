@@ -1,0 +1,6 @@
+avg_over_time(probe_success{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[85m]) http://10.0.x.x/healthz 0.9371316306483299
+count_over_time(probe_success{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[85m]) http://10.0.x.x/healthz 1018
+quantile_over_time(0.95, probe_duration_seconds{job="blackbox_lb",instance="http://10.0.x.x/healthz"}[85m]) http://10.0.x.x/healthz 4.5003699499500005
+avg_over_time(probe_success{job="blackbox_web"}[85m]) http://192.168.10.x/healthz 0.9960668633235005
+avg_over_time(probe_success{job="blackbox_web"}[85m]) http://192.168.10.x/healthz 0.9921414538310414
+13:33:05

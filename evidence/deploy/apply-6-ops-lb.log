@@ -1,0 +1,23 @@
+cloudstack_network_acl_rule.egress_deny["ops"]: Destroying... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.egress_deny["ops"]: Destruction complete after 4s
+cloudstack_network_acl_rule.tier["ops"]: Modifying... [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.tier["ops"]: Modifications complete after 4s [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+cloudstack_network_acl_rule.egress_deny["ops"]: Creating...
+cloudstack_network_acl_rule.egress_deny["ops"]: Creation complete after 5s [id=bc18b8e2-5550-481b-a2f9-7fa79cad290e]
+
+Apply complete! Resources: 1 added, 1 changed, 1 destroyed.
+
+Outputs:
+
+private_ips = {
+  "cache-1" = "192.168.20.x"
+  "db-1" = "192.168.20.x"
+  "db-2" = "192.168.20.x"
+  "loadgen-1" = "192.168.30.x"
+  "ops-1" = "192.168.30.x"
+  "web-1" = "192.168.10.x"
+  "web-2" = "192.168.10.x"
+}
+service_url = "http://10.0.x.x/"
+ssh_command = "ssh -p 2222 ubuntu@10.0.x.x"
+vpc_id = "e25f9d2f-d0ff-428c-ab38-c17ef980f367"
