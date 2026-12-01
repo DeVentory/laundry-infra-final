@@ -27,6 +27,8 @@ const END_HOUR = 22;
 const TOTAL_MIN = (END_HOUR - START_HOUR) * 60;
 
 const MACHINE_LABELS = { washer: '세탁기', dryer: '건조기', both: '세탁+건조' };
+// 서버 값은 HTML에 그대로 끼워 넣지 않는다: 기계 종류는 정해진 목록만 클래스 이름에 쓰고, 나머지 글자는 escHtml · textContent로(12/01)
+const safeMachine = m => (m in MACHINE_LABELS ? m : 'unknown');
 const MACHINE_COLORS = { washer: '#4A90D9', dryer: '#E8834A', both: '#7C5CBF' };
 const SESSION_KEY = 'laundry_session';
 
@@ -181,6 +183,16 @@ async function handleLogin(e) {
     btn.disabled = false;
     btn.textContent = '시작하기';
   }
+}
+
+// 다른 기기 · 관리자가 이름을 바꿔 이 브라우저의 로그인 정보가 맞지 않으면 다시 로그인하게 한다(12/01)
+function handleStaleSession(json) {
+  if (json && json.code === 'SESSION_STALE') {
+    showToast(json.error, 'error');
+    setTimeout(handleLogout, 1500);
+    return true;
+  }
+  return false;
 }
 
 function handleLogout() {
@@ -426,16 +438,17 @@ function renderList(session) {
   list.innerHTML = state.reservations.map(r => {
     const isOwn = session && r.room === session.room;
     const color = roomColor(r.room);
+    const m = safeMachine(r.machine);
     return `
-      <div class="reservation-card card-${r.machine}" style="border-left: 4px solid ${color}">
+      <div class="reservation-card card-${m}" style="border-left: 4px solid ${color}">
         <div class="card-info">
           <div class="card-top">
             <span class="card-room" style="color:${color}">${escHtml(r.room)}</span>
           </div>
-          <div class="card-time">${r.start_time} ~ ${r.end_time}</div>
-          <span class="card-machine badge-${r.machine}">${MACHINE_LABELS[r.machine]}</span>
+          <div class="card-time">${escHtml(r.start_time)} ~ ${escHtml(r.end_time)}</div>
+          <span class="card-machine badge-${m}">${escHtml(MACHINE_LABELS[m] || r.machine)}</span>
         </div>
-        ${isOwn ? `<button class="cancel-btn" onclick="openCancelModal(${r.id}, '${escHtml(r.start_time)}', '${escHtml(r.end_time)}', '${r.machine}')">취소</button>` : ''}
+        ${isOwn ? `<button class="cancel-btn" data-id="${Number(r.id)}" data-start="${escHtml(r.start_time)}" data-end="${escHtml(r.end_time)}" data-machine="${m}">취소</button>` : ''}
       </div>
     `;
   }).join('');
@@ -466,11 +479,19 @@ function openChangeNameModal(session) {
   setTimeout(() => document.getElementById('new-name-input').focus(), 100);
 }
 
+// 취소 버튼: 문자열 onclick 대신 data-* 속성 + 이벤트 위임(12/01)
+document.addEventListener('click', e => {
+  const btn = e.target.closest('#reservation-list .cancel-btn');
+  if (btn) openCancelModal(Number(btn.dataset.id), btn.dataset.start, btn.dataset.end, btn.dataset.machine);
+});
+
 function openCancelModal(id, startTime, endTime, machine) {
   state.cancelTargetId = id;
-  const machineLabel = MACHINE_LABELS[machine];
-  document.getElementById('cancel-desc').innerHTML =
-    `<strong>${startTime} ~ ${endTime}</strong> ${machineLabel} 예약을<br>정말 취소하시겠어요?`;
+  const machineLabel = MACHINE_LABELS[machine] || machine;
+  const desc = document.getElementById('cancel-desc');
+  const strong = document.createElement('strong');
+  strong.textContent = `${startTime} ~ ${endTime}`;
+  desc.replaceChildren(strong, ` ${machineLabel} 예약을`, document.createElement('br'), '정말 취소하시겠어요?');
   document.getElementById('cancel-modal').classList.add('active');
   document.getElementById('modal-overlay').classList.add('active');
 }
@@ -509,6 +530,7 @@ async function handleSubmit(e, session) {
 
     const json = await res.json();
     if (!res.ok) {
+      if (handleStaleSession(json)) return;
       showToast(json.error, 'error');
       return;
     }
@@ -568,6 +590,7 @@ async function handleCancel(session) {
 
     const json = await res.json();
     if (!res.ok) {
+      if (handleStaleSession(json)) return;
       showToast(json.error, 'error');
       return;
     }

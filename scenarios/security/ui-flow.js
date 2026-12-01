@@ -39,6 +39,27 @@ const out = []; const log = (...a) => { const s = a.join(' '); out.push(s); cons
     await p.click('#cancel-confirm-btn'); const rr = await resp; log('화면 취소 DELETE 응답', rr.status(), '요청 본문', rr.request().postData()); }
   const left = await p.evaluate(async ([room, date]) => (await (await fetch(`/api/reservations?date=${date}`)).json()).filter(x => x.room === room).length, [ROOM, D]);
   log('취소 뒤 남은 내 예약', left);
+  // 옛 세션 시험: 다른 기기에서 이름이 바뀐 상황 → 이 화면에서 취소하면 다시 로그인하게 되는지
+  const NEW = NAME + 'B';
+  const r2 = await p.evaluate(async ([room, name, date]) => (await fetch('/api/reservations', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,name,date,start_time:'21:00',end_time:'22:00',machine:'washer'})})).status, [ROOM, NAME, D]);
+  const r3 = await p.evaluate(async ([room, o, n]) => (await fetch('/api/users/name', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,oldName:o,newName:n})})).status, [ROOM, NAME, NEW]);
+  log('옛 세션 시험 준비: 예약', r2, '/ 다른 곳에서 이름 변경', r3);
+  await p.reload(); await p.waitForSelector('#app:not(.hidden)'); await p.click('#date-tabs .date-tab:nth-child(2)'); await p.waitForTimeout(800);
+  const c2 = await p.$$('#reservation-list .cancel-btn');
+  if (c2.length) { await c2[0].click(); await p.waitForTimeout(300);
+    const resp2 = p.waitForResponse(x => x.url().includes('/api/reservations/') && x.request().method() === 'DELETE');
+    await p.click('#cancel-confirm-btn'); const rr2 = await resp2; const body2 = await rr2.json();
+    log('옛 이름으로 취소', rr2.status(), body2.code || '', '/', body2.error);
+    await p.waitForSelector('#login-screen:not(.hidden)', { timeout: 5000 }).then(() => log('→ 로그인 화면으로 돌아감')).catch(() => log('→ 로그인 화면으로 가지 않음'));
+    await p.selectOption('#login-room', ROOM); await p.fill('#login-name', NEW); await p.click('#login-btn');
+    await p.waitForSelector('#app:not(.hidden)'); await p.click('#date-tabs .date-tab:nth-child(2)'); await p.waitForTimeout(800);
+    const c3 = await p.$$('#reservation-list .cancel-btn'); if (c3.length) { await c3[0].click(); await p.waitForTimeout(300);
+      const resp3 = p.waitForResponse(x => x.url().includes('/api/reservations/') && x.request().method() === 'DELETE');
+      await p.click('#cancel-confirm-btn'); log('새 이름으로 다시 로그인 뒤 취소', (await resp3).status()); } }
+  const left2 = await p.evaluate(async ([room, date]) => (await (await fetch(`/api/reservations?date=${date}`)).json()).filter(x => x.room === room).length, [ROOM, D]);
+  log('옛 세션 시험 뒤 남은 내 예약', left2);
+  const cancelDesc = await p.evaluate(() => ({ html: document.getElementById('cancel-desc').innerHTML.includes('<strong>'), onclick: document.querySelectorAll('[onclick]').length }));
+  log('취소 모달 구성(strong 요소 · 남은 onclick 속성 수)', JSON.stringify(cancelDesc));
   log('브라우저 오류', errs.length ? errs.join(' | ') : '없음');
   await b.close();
 })().catch(e => { console.log('오류', e.message); process.exit(1); });

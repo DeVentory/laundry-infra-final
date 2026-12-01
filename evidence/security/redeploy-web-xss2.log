@@ -1,0 +1,6 @@
+== web-1
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-1-<학번>","db":"<IP>","cache":"up","switched":false}
+== web-2
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-2-<학번>","db":"<IP>","cache":"up","switched":false}

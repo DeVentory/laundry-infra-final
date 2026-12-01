@@ -22,7 +22,8 @@ if (URL) {
   client.connect().catch(() => {});
 }
 
-const key = date => `reservations:${date}`;
+// v2: 공개 조회에서 이름을 뺀 뒤(12/01) 옛 형식(이름 포함) 캐시가 나가지 않도록 키 이름을 바꿈
+const key = date => `reservations:v2:${date}`;
 
 async function getReservations(date) {
   if (!ready) return null;

@@ -193,8 +193,8 @@ function renderReservations(reservations) {
           <td><span class="date-badge ${dateClass}">${dateLabel}</span></td>
           <td><strong>${escHtml(r.room)}</strong></td>
           <td>${escHtml(r.name)}</td>
-          <td>${r.start_time} ~ ${r.end_time}</td>
-          <td><span class="machine-chip chip-${r.machine}">${MACHINE_LABELS[r.machine]}</span></td>
+          <td>${escHtml(r.start_time)} ~ ${escHtml(r.end_time)}</td>
+          <td><span class="machine-chip chip-${r.machine in MACHINE_LABELS ? r.machine : 'unknown'}">${escHtml(MACHINE_LABELS[r.machine] || r.machine)}</span></td>
           <td><button class="btn-danger" data-action="delete-reservation" data-id="${Number(r.id)}">삭제</button></td>
         </tr>
       `;

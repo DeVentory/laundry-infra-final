@@ -193,11 +193,12 @@ app.post('/api/reservations', wrap(async (req, res) => {
   }
 
   if (!await isResident(room.trim(), name.trim())) {
-    return res.status(403).json({ error: '등록된 호실 · 이름이 아닙니다. 다시 로그인해주세요' });
+    // 호실은 있는데 이름만 다르면(다른 기기 · 관리자가 이름을 바꿈) 화면이 다시 로그인하게 코드를 붙인다
+    return res.status(403).json({ error: '로그인 정보가 바뀌었거나 등록되지 않았습니다. 다시 로그인해주세요', code: 'SESSION_STALE' });
   }
 
   // 웹 서버가 여러 대라 "조회 후 삽입" 사이에 다른 서버가 끼어들 수 있다(이중 예약).
-  // DB 함수 create_reservation이 날짜별 잠금 · 충돌 확인 · 삽입을 한 번에 처리한다(왕복 1회, schema.sql).
+  // DB 함수 create_reservation이 날짜별 잠금 · 충돌 확인 · 삽입을 한 번에 처리한다(schema.sql). 위 거주자 확인까지 합쳐 왕복 2회.
   const { rows: [{ result }] } = await query(
     'SELECT create_reservation($1, $2, $3, $4, $5, $6) AS result',
     [room.trim(), name.trim(), date, start_time, end_time, machine]
@@ -222,8 +223,11 @@ app.delete('/api/reservations/:id', wrap(async (req, res) => {
 
   if (!reservation) return res.status(404).json({ error: '예약을 찾을 수 없습니다' });
   // 호실만 비교하면 공개 조회로 알 수 있는 호실 · 순번 id로 남의 예약을 지울 수 있다 → 등록된 이름까지 확인
-  if (reservation.room !== room.trim() || !await isResident(room.trim(), name.trim())) {
+  if (reservation.room !== room.trim()) {
     return res.status(403).json({ error: '본인 예약만 취소할 수 있습니다' });
+  }
+  if (!await isResident(room.trim(), name.trim())) {
+    return res.status(403).json({ error: '로그인 정보가 바뀌었습니다. 다시 로그인해주세요', code: 'SESSION_STALE' });
   }
 
   await query('DELETE FROM reservations WHERE id = $1', [id]);
