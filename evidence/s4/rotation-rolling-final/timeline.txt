@@ -1,0 +1,11 @@
+05:38:12.917 교체 시작 mode=rolling primary=db-1 (값은 secrets.env, 이전 값은 secrets.env.prev)
+05:38:13.696 DB 역할 비밀번호 변경 완료(db-1), 로컬 secrets.env 갱신
+05:38:14.794 web-1 앱 재시작(새 비밀번호)
+05:38:16.609 web-1 healthz 정상
+05:38:17.859 web-2 앱 재시작(새 비밀번호)
+05:38:19.722 web-2 healthz 정상
+05:38:20.419 ops-1 백업 접속 정보 갱신
+05:38:21.243 이전 비밀번호 접속 시도: connection to server at "192.168.20.x", port 5432 failed: FATAL:  no pg_hba.co
+05:38:21.267 교체 완료
+prev 비밀번호(sslmode=require): psql: error: connection to server at "192.168.20.x", port 5432 failed: FATAL:  password 
+cur 비밀번호(sslmode=require): 1

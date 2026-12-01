@@ -1,0 +1,11 @@
+# 페일오버 뒤 자동 복구 시험 2026-12-01 14:37:19: 지정 없이 deploy db → deploy ops
+== db-1 (주 서버)
+in_recovery=false
+== db-2 (대기 서버)
+대기 서버 시작: 192.168.20.x에서 기본 백업 후 스트리밍 복제
+in_recovery=true, status=streaming
+감시 상태 갱신: PRIMARY=192.168.20.x STANDBY=192.168.20.x
+2026-12-01 05:36:02.026 FENCED old_primary=192.168.20.x (default_transaction_read_only=on)
+PRIMARY=192.168.20.x
+STANDBY=192.168.20.x
+FENCE=

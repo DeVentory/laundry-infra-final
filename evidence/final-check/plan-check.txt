@@ -1,0 +1,20 @@
+# plan-check 2026-12-01 14:33:41 · 커밋 c2f2176
+Success! The configuration is valid.
+No changes. Your infrastructure matches the configuration.
+[PASS] P1 외부 인바운드는 /32만, 0.0.0.0/0 금지
+[PASS] P2 0.0.0.0/0 이그레스는 NTP(udp 123)만
+[PASS] P3 모든 VM expunge = true
+[PASS] P4 VM 합계 ≤ 16 vCPU · 32 GiB (계획 10 · 20)
+[PASS] P5 VPC = Redundant VPC offering
+[PASS] P6 web VM ≥ 2대 (계획 2)
+[PASS] P8 계층마다 이그레스 전체 거부 규칙
+[PASS] P7 DB VM · VPC 삭제/교체 금지(ALLOW_DESTROY=1일 때만)
+결과: FAIL 0 · WARN 0 · PASS 8
+정책 통과 → apply 가능: terraform apply -parallelism=1 tf.plan (apply 뒤 tf.plan 삭제: API 키 포함)
+exit=0
+
+# 실패 경로 시험: 이전 tf.plan이 남아 있는 상태에서 plan 실패(가짜 terraform)
+Success! The configuration is valid.
+Error: simulated plan failure (VPN 끊김 가정)
+plan 실패
+exit=1 · 남은 tf.plan: 0개

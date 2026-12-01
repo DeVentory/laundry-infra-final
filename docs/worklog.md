@@ -386,13 +386,20 @@
 - 조치: 공개 저장소 즉시 비공개 전환(12:1x). 리포트 `~` 이스케이프 26곳 · 굵게 문장 수정 · 정의 통일 문장 · S4 타임라인 행 분리 · 남은 위험 추가, README 운영 변수 · 페일오버 뒤 복구 · SSH 키 · TF_BIN · tf.plan 삭제, ai-log 12/01 기록 · 단정 표현 정정. 코드: 앱 5초마다 · healthz 때 주 서버 재확인, 문자열 타입 · machine 목록 검사, DB 형식 CHECK 제약(NOT VALID), 감시가 이미 승격된 대기를 감지해 상태 이관, 감시 상태 자동 갱신(auto), 지정한 주 서버가 비고 상대에 데이터가 있으면 멈춤, rotate는 DB 성공 뒤 로컬 갱신 · printf+mv, plan-check trap, cloud-init `status: done` 확인, 백업 PGCONNECT_TIMEOUT=5, 감시 기본값 0.5/3/1, terraform 경로 TF_BIN.
 - 재적용 `deploy.sh all` 42초 정상(감시 상태 그대로 일치). 스모크(`evidence/app/smoke-3.txt`): 배열 입력 · 숫자 room · 잘못된 machine 모두 400, 정상 예약 201, 앱을 거치지 않은 형식 위반 INSERT는 CHECK 제약으로 거부, 백업 정상.
 
-### 공개 저장소 삭제 · 보완 3건 (12/01 KST 12:40~12:55)
+### 공개 저장소 삭제 · 보완 3건 (12/01 KST 12:40\~12:55)
 - 사용자 결정(C안): gh에 `delete_repo` 권한을 받은 뒤 학번이 든 이력의 공개 저장소(비공개 상태)를 삭제. 보완을 마친 뒤 가린 사본으로 같은 이름으로 다시 만든다.
-- 캐시 효과 측정(`scenarios/cache-compare.sh`, `evidence/cache/`, UTC 03:41~03:50): 같은 부하를 캐시 켬/끔(`CACHE_DISABLED=1 config/deploy.sh web`)으로 비교. LB 50/s 3분: 적중률 99.3%(8,068/60), DB 커밋 1,608 vs 9,194, 조회 p95 11.6 vs 11.3ms. web-1 직접 800/s 1분: 적중률 99.9%(43,163/27), DB 커밋 4,867 vs 47,499, 조회 p95 22.4 vs 394.6ms. 실패 0. 측정 뒤 캐시 다시 켬(healthz cache up).
+- 캐시 효과 측정(`scenarios/cache-compare.sh`, `evidence/cache/`, UTC 03:41\~03:50): 같은 부하를 캐시 켬/끔(`CACHE_DISABLED=1 config/deploy.sh web`)으로 비교. LB 50/s 3분: 적중률 99.3%(8,068/60), DB 커밋 1,608 vs 9,194, 조회 p95 11.6 vs 11.3ms. web-1 직접 800/s 1분: 적중률 99.9%(43,163/27), DB 커밋 4,867 vs 47,499, 조회 p95 22.4 vs 394.6ms. 실패 0. 측정 뒤 캐시 다시 켬(healthz cache up).
 - 리포트 1.1에 기존 방식과의 차이 문단, 1.3에 규모 산정표(50실 → 최악 몰림 초당 5건 → 측정용 50건), 4.1에 캐시 효과 표 추가. README 주요 수치에 캐시 행.
 - 12/01 12:53 공개 저장소 다시 만듦(https://github.com/DeVentory/laundry-infra-final, PUBLIC, 커밋 1개 · noreply): 가린 MD · 캡처로 REPORT.html · PDF를 새로 만든 사본. 검사: 남은 IP 0(terraform 코드 제외) · 텍스트 학번 0 · PDF 텍스트 학번 0 · PDF 내장 캡처 범례 `<ID>`(직접 확인) · 로컬 경로 0 · gitleaks 0, 저장소 트리에 tfstate · tfvars · secrets · node_modules 0.
 
-### 배점표 점검 반영 · DB 암호화 · 제출 전 시크릿 점검 (12/01 KST 13:30~13:45)
-- 사용자 요청으로 배점표 · 안내서 요구 문장 대조 → 보완: 3.2절에 도구 출력 발췌, README 구성도, 메모리 사용률(측정 구간 최대 약 11~20%), S1이 기대는 Terraform 설계 연결, 스토리지(루트 디스크 20GiB) 명시, 1.2 · 5.1에 암호화 범위와 뺀 것.
+### 배점표 점검 반영 · DB 암호화 · 제출 전 시크릿 점검 (12/01 KST 13:30\~13:45)
+- 사용자 요청으로 배점표 · 안내서 요구 문장 대조 → 보완: 3.2절에 도구 출력 발췌, README 구성도, 메모리 사용률(측정 구간 최대 약 11\~20%), S1이 기대는 Terraform 설계 연결, 스토리지(루트 디스크 20GiB) 명시, 1.2 · 5.1에 암호화 범위와 뺀 것.
 - **DB 전송 구간 암호화**: pg_hba 원격 줄을 모두 `hostssl`로, 앱 `DB_SSL=1`(TLS, 자체 서명 인증서라 검증 안 함). 적용 전 앱 연결 2개 비암호화(`evidence/security/db-ssl-before.txt`) → 적용 뒤 앱 · 복제 TLSv1.3, `sslmode=disable` 접속은 `no pg_hba.conf entry … no encryption`으로 거부(`db-ssl-after.txt`). 백업 · 감시 계정도 정상(libpq 기본 prefer로 TLS).
 - **제출 전 시크릿 점검**(`scripts/secret_check.sh`, `scripts/make_submission.py`, 결과 `evidence/secrets/`): 커밋 33개 유출 0, 작업 폴더 14건 모두 제외 파일, 추적 파일 이름 0, 시험 zip(217개) 금지 이름 0 · 유출 0, 공개용 사본 유출 0 · IP · 학번 · 경로 0. 리포트 5.5절 추가(공개 PDF 학번 노출 사고 포함). 점검 스크립트의 자기 패턴 오탐(로컬 경로 문자열) 수정.
+
+### 제출 전 마지막 점검 (12/01 KST 14:30\~14:45, 사용자 요청)
+- plan-check(고친 버전): 실제 plan `No changes` · 정책 8개 통과 · 종료 0. 실패 경로 시험(이전 tf.plan을 남겨 두고 가짜 terraform으로 plan 실패) → "plan 실패" · 종료 1 · tf.plan 0개(`evidence/final-check/plan-check.txt`).
+- S1 최종 코드 재측정(`evidence/s1/final-check-partition/`): 단절 05:34:58.6 UTC → 감시 첫 실패 00.157 → 승격 완료 03.613(3.5초) → 쓰기 중단 05:34:58.835 → 05:35:05.321 약 6.5초, 실패 3(시간 초과 1 · 500 2), 손실 0/489, 펜싱 해제 뒤 1.2초. ⚠️ 첫 ssh가 "banner exchange" 시간 초과로 loadgen 준비(이전 로그 삭제)가 안 돼 이전 회차 로그가 섞였음 → 이번 회차만 분리해 분석(`probe-raw-with-previous-run.log` 보존), 스크립트는 준비 실패 시 중단하게 고침.
+- 자동 복구: 지정 없이 `deploy.sh db` → db-1 주 · db-2 대기로 재합류, `deploy.sh ops` → "감시 상태 갱신"(RESET 없이) → PRIMARY · STANDBY 일치(`failback-auto.txt`).
+- S4 최종 스크립트 rolling(`evidence/s4/rotation-rolling-final/`): 실패 3건(502), app.env 권한 root:laundry 640 유지, 백업 정상. 이전 비밀번호 확인이 hostssl 적용 뒤 libpq prefer 재시도 때문에 "no encryption" 오류로 보였음 → 확인에 `PGSSLMODE=require`를 넣어 다시 시험: 이전 값 `password authentication failed`, 새 값 접속 성공.
+- 3차 사실 검증(범위 한정, 커밋 c76ab10, 일치 약 85개) 지적 반영: 3.2 PaC 발췌 출처를 최종 plan-check로 · 위반 plan은 11/30 7개 규칙 시험으로 표시, 1.3 절 참조 · "계산상" 표기, 메모리 사용률 원본 저장(`evidence/cache/memory.txt`: 11.4\~20.1%), 1.1 "예약 기록"으로 범위 좁힘(거주자 정보는 남음), 5.1 복제는 이미 TLS였음을 명시, 4.3 RTO 칸 출처, S4 권한 증거 저장(`app-env-perms.txt`), 5.5 점검 시점 표기 · 학번 노출 시간 "약 30분(정확한 전환 시각 미기록)", README 캐시 행 "web-1 직접".

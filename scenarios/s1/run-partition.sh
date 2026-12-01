@@ -7,7 +7,8 @@ ROOT=${0:A:h:h:h}; LABEL=$1; P=$2; HOLD=${3:-60}
 S=(ssh -F $ROOT/config/.generated/ssh_config)
 OUT=$ROOT/evidence/s1/$LABEL; mkdir -p $OUT
 LB=$(${TF_BIN:-$(command -v terraform || echo ~/.local/bin/terraform)} -chdir=$ROOT/terraform output -raw service_url | grep -oE '[0-9.]+')
-timeout 20 $S loadgen-1 'cat > /tmp/probe-writes.sh && chmod +x /tmp/probe-writes.sh && rm -f /tmp/probe.log' < $ROOT/scenarios/s1/probe-writes.sh
+timeout 20 $S loadgen-1 'cat > /tmp/probe-writes.sh && chmod +x /tmp/probe-writes.sh && rm -f /tmp/probe.log' < $ROOT/scenarios/s1/probe-writes.sh \
+  || { echo "loadgen 준비 실패(이전 로그가 섞일 수 있어 중단)"; exit 1; }
 timeout 20 $S loadgen-1 "nohup /tmp/probe-writes.sh $LB $((HOLD + 60)) /tmp/probe.log >/dev/null 2>&1 &"
 sleep 15
 echo "단절 시작(UTC) $(timeout 20 $S $P 'date -u +%T.%3N; sudo iptables -I INPUT -p tcp --dport 5432 -j DROP' )" | tee $OUT/timeline.txt

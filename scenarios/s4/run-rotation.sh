@@ -2,7 +2,7 @@
 # S4: 유출된 DB 비밀번호 교체를 쓰기 부하 중에 실행하고 영향(실패 건수 · 구간)을 잰다. Mac에서 실행.
 # 사용법: scenarios/s4/run-rotation.sh <naive|rolling>
 set -uo pipefail
-ROOT=${0:A:h:h:h}; MODE=$1; OUT=$ROOT/evidence/s4/rotation-$MODE; mkdir -p $OUT; rm -f $OUT/timeline.txt
+ROOT=${0:A:h:h:h}; MODE=$1; OUT=$ROOT/evidence/s4/rotation-$MODE${RUN_SUFFIX:-}; mkdir -p $OUT; rm -f $OUT/timeline.txt
 S=(ssh -F $ROOT/config/.generated/ssh_config)
 LB=$(${TF_BIN:-$(command -v terraform || echo ~/.local/bin/terraform)} -chdir=$ROOT/terraform output -raw service_url | grep -oE '[0-9.]+')
 # 프로브는 Mac(VPN)에서 보낸다(사용자 위치에서 본 영향). 12/01 처음 측정 때는 ops 계층이 LB로 나갈 수 없었고, 이후 ops→LB:80을 허용함

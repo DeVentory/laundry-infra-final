@@ -43,6 +43,6 @@ fi
 # 백업 계정 파일 갱신
 print -r -- "$NEW" | $S ops-1 'read -r v; echo "*:5432:laundry:laundry:$v" | sudo tee /root/.pgpass >/dev/null; sudo chmod 600 /root/.pgpass' 2>/dev/null && log "ops-1 백업 접속 정보 갱신"
 # 이전 비밀번호가 거부되는지 확인(값은 표준 입력으로만 전달)
-r=$(print -r -- "$OLD" | $S ops-1 "read -r v; PGPASSWORD=\$v PGCONNECT_TIMEOUT=3 psql -h $(python3 -c "import json;print(json.load(open('$GEN/private_ips.json'))['$P'])") -U laundry -d laundry -qAtc 'select 1' 2>&1 | tail -1" 2>/dev/null)
+r=$(print -r -- "$OLD" | $S ops-1 "read -r v; PGPASSWORD=\$v PGSSLMODE=require PGCONNECT_TIMEOUT=3 psql -h $(python3 -c "import json;print(json.load(open('$GEN/private_ips.json'))['$P'])") -U laundry -d laundry -qAtc 'select 1' 2>&1 | tail -1" 2>/dev/null)
 log "이전 비밀번호 접속 시도: ${r:0:80}"
 log "교체 완료"
