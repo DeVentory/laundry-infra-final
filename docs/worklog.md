@@ -390,3 +390,9 @@
 - 사용자 결정(C안): gh에 `delete_repo` 권한을 받은 뒤 학번이 든 이력의 공개 저장소(비공개 상태)를 삭제. 보완을 마친 뒤 가린 사본으로 같은 이름으로 다시 만든다.
 - 캐시 효과 측정(`scenarios/cache-compare.sh`, `evidence/cache/`, UTC 03:41~03:50): 같은 부하를 캐시 켬/끔(`CACHE_DISABLED=1 config/deploy.sh web`)으로 비교. LB 50/s 3분: 적중률 99.3%(8,068/60), DB 커밋 1,608 vs 9,194, 조회 p95 11.6 vs 11.3ms. web-1 직접 800/s 1분: 적중률 99.9%(43,163/27), DB 커밋 4,867 vs 47,499, 조회 p95 22.4 vs 394.6ms. 실패 0. 측정 뒤 캐시 다시 켬(healthz cache up).
 - 리포트 1.1에 기존 방식과의 차이 문단, 1.3에 규모 산정표(50실 → 최악 몰림 초당 5건 → 측정용 50건), 4.1에 캐시 효과 표 추가. README 주요 수치에 캐시 행.
+- 12/01 12:53 공개 저장소 다시 만듦(https://github.com/DeVentory/laundry-infra-final, PUBLIC, 커밋 1개 · noreply): 가린 MD · 캡처로 REPORT.html · PDF를 새로 만든 사본. 검사: 남은 IP 0(terraform 코드 제외) · 텍스트 학번 0 · PDF 텍스트 학번 0 · PDF 내장 캡처 범례 `<ID>`(직접 확인) · 로컬 경로 0 · gitleaks 0, 저장소 트리에 tfstate · tfvars · secrets · node_modules 0.
+
+### 배점표 점검 반영 · DB 암호화 · 제출 전 시크릿 점검 (12/01 KST 13:30~13:45)
+- 사용자 요청으로 배점표 · 안내서 요구 문장 대조 → 보완: 3.2절에 도구 출력 발췌, README 구성도, 메모리 사용률(측정 구간 최대 약 11~20%), S1이 기대는 Terraform 설계 연결, 스토리지(루트 디스크 20GiB) 명시, 1.2 · 5.1에 암호화 범위와 뺀 것.
+- **DB 전송 구간 암호화**: pg_hba 원격 줄을 모두 `hostssl`로, 앱 `DB_SSL=1`(TLS, 자체 서명 인증서라 검증 안 함). 적용 전 앱 연결 2개 비암호화(`evidence/security/db-ssl-before.txt`) → 적용 뒤 앱 · 복제 TLSv1.3, `sslmode=disable` 접속은 `no pg_hba.conf entry … no encryption`으로 거부(`db-ssl-after.txt`). 백업 · 감시 계정도 정상(libpq 기본 prefer로 TLS).
+- **제출 전 시크릿 점검**(`scripts/secret_check.sh`, `scripts/make_submission.py`, 결과 `evidence/secrets/`): 커밋 33개 유출 0, 작업 폴더 14건 모두 제외 파일, 추적 파일 이름 0, 시험 zip(217개) 금지 이름 0 · 유출 0, 공개용 사본 유출 0 · IP · 학번 · 경로 0. 리포트 5.5절 추가(공개 PDF 학번 노출 사고 포함). 점검 스크립트의 자기 패턴 오탐(로컬 경로 문자열) 수정.

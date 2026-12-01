@@ -16,6 +16,8 @@ const BASE = {
   query_timeout: Number(process.env.DB_QUERY_TIMEOUT_MS || 2000),
   // 서버 쪽 제한을 클라이언트 제한보다 짧게: 클라이언트가 포기한 쓰기가 나중에 서버에서 커밋되어 재시도가 자기 예약과 충돌(409)하는 것을 줄인다
   statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS || 1500),
+  // 전송 구간 암호화(12/01): 서버는 Ubuntu 기본 자체 서명 인증서라 인증서 검증은 하지 않는다(암호화만, 서버 신원 확인은 남은 일)
+  ssl: process.env.DB_SSL === '0' ? false : { rejectUnauthorized: false },
   max: Number(process.env.DB_POOL_MAX || 10),
   // 유휴 연결을 닫기까지의 시간(0 = 닫지 않음). 부하 시험에서 연결 재생성 비용을 비교하려고 설정으로 뺐다
   idleTimeoutMillis: Number(process.env.DB_IDLE_TIMEOUT_MS ?? 10000),

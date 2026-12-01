@@ -1,0 +1,6 @@
+# 적용 전 2026-12-01 13:38:01 주 DB(db-2) 연결별 SSL
+client backend |  | 192.168.10.x | f | 
+client backend |  | 192.168.10.x | f | 
+client backend |  | local | f | 
+client backend | psql | local | f | 
+walsender | 16/main | 192.168.20.x | t | TLSv1.3

@@ -6,7 +6,37 @@
 - VPC 1개(가상 라우터 이중화) · 계층 3개(web / data / ops) · 계층별 ACL(인바운드 최소 허용, 이그레스 전체 거부 + 미러 · NTP만, ops 계층만 LB 주소 TCP 80 추가)
 - web 2대(nginx + Node.js) ← 가상 라우터 LB, PostgreSQL 16 주 · 대기(비동기 복제, 자동 승격 + 펜싱), Valkey 캐시
 - ops-1: 배스천, Prometheus + blackbox, 15분 백업, 페일오버 감시 / loadgen-1: k6
-- 구성도와 흐름도는 리포트 2장
+
+### 구성도
+```mermaid
+flowchart LR
+  user["사용자 (학교 VPN)"]
+  subgraph VPC["VPC 192.168.0.0/16 · Redundant VPC offering (Redundant: true, 라우터 대수는 직접 확인 못 함)"]
+    subgraph web["web 계층 192.168.10.0/24 · ACL"]
+      w1["web-1 Small<br/>nginx + Node 앱"]
+      w2["web-2 Small<br/>nginx + Node 앱"]
+    end
+    subgraph data["data 계층 192.168.20.0/24 · ACL"]
+      db1["db-1 Medium<br/>PostgreSQL 16"]
+      db2["db-2 Medium<br/>PostgreSQL 16"]
+      c1["cache-1 Small<br/>Valkey 7.2"]
+    end
+    subgraph ops["ops 계층 192.168.30.0/24 · ACL"]
+      o1["ops-1 Small<br/>배스천 · Prometheus · 백업 · 페일오버 감시"]
+      lg["loadgen-1 Medium<br/>k6"]
+    end
+  end
+  user -- "공인 IP-1 :80 (가상 라우터 LB, 라운드로빈)" --> w1 & w2
+  user -- "공인 IP-2 :2222 → ops-1:22 (관리자 /32만)" --> o1
+  w1 & w2 -- "5432 (주 서버를 앱이 직접 탐색)" --> db1 & db2
+  w1 & w2 -- 6379 --> c1
+  db1 <-. "WAL 스트리밍(비동기, 슬롯)" .-> db2
+  o1 -- "감시 · 승격 · 펜싱 · pg_dump" --> db1 & db2
+  o1 -- "수집 9100 · 9187, blackbox" --> w1 & w2 & db1 & db2 & c1
+  lg -- "부하(LB 경유 또는 web 직접)" --> w1 & w2
+```
+
+요청 · 배포 · 시나리오 대응 흐름도는 리포트 2.3절.
 
 ## 주요 수치
 | 항목 | 목표 | 측정값 |
@@ -17,6 +47,7 @@
 | 백업 복원 RTO / RPO | — / 15분 | 약 4초 / 최대 15분(서버 장애는 측정상 손실 0, 비동기 복제라 보장은 아님) |
 | 처리 한계 | — | web 1대 초당 1,600건(p95 26ms), LB 경유 운영 한계 초당 약 400건(판단) |
 | 비밀 값 교체 중 실패 | — | 22건 → 개선 후 4건, 이전 비밀번호 거부 확인 |
+| DB 전송 구간 암호화 | — | 앱 · 복제 연결 TLSv1.3, 비암호화 접속 거부(`hostssl`) |
 | 캐시 효과 | — | 적중률 99.3\~99.9%, DB 커밋 약 1/6\~1/10, 초당 800건에서 조회 p95 394.6 → 22.4ms |
 
 ## 실행 방법

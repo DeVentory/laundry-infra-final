@@ -1,0 +1,9 @@
+# 적용 후 2026-12-01 13:39:05 주 DB(db-2) 연결별 SSL (원격 접속은 pg_hba hostssl만 허용)
+client backend |  | 192.168.10.x | t | TLSv1.3
+client backend |  | 192.168.10.x | t | TLSv1.3
+client backend | psql | local | f | 
+client backend |  | local | f | 
+walsender | 16/main | 192.168.20.x | t | TLSv1.3
+
+# 비암호화 접속 거부 시험(ops-1 → db-2, sslmode=disable)
+psql: error: connection to server at "192.168.20.x", port 5432 failed: FATAL:  no pg_hba.conf entry for host "192.168.30.x", user "laundry", database "laundry", no encryption

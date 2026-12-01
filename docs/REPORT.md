@@ -21,7 +21,7 @@
 | 순위 | 품질 | 이유 | 얻는 것 | 양보하는 것 |
 | --- | --- | --- | --- | --- |
 | 1 | 가용성 | 서비스가 멈추면 예약 확인 · 생성이 안 되고, 예약이 사라지면 신뢰가 무너진다 | web 2대 + LB, DB 주 · 대기 + 자동 승격, 가상 라우터 이중화 | 비용(VM 7대), 구성 복잡도 |
-| 2 | 보안 · 규제 | 거주자 이름 · 호실은 개인정보다. 비밀 값 유출과 외부 반출을 막아야 한다 | 계층 분리 + ACL, 키 인증, 이그레스 거부, 비밀 값 관리 · 스캔 | 운영 편의(배스천 경유 접속, 외부 패키지 직접 설치 불가) |
+| 2 | 보안 · 규제 | 거주자 이름 · 호실은 개인정보다. 비밀 값 유출과 외부 반출을 막아야 한다 | 계층 분리 + ACL, 키 인증, 이그레스 거부, 비밀 값 관리 · 스캔, DB 전송 구간 암호화(TLS) | 운영 편의(배스천 경유 접속, 외부 패키지 직접 설치 불가). 사용자 ↔ LB 구간 HTTPS, 캐시 구간 TLS, 저장 데이터 암호화, 접근 기록 장기 보존은 이번 범위에서 뺐다(5.1절) |
 
 비동기 복제를 고른 것이 대표적인 트레이드오프다. 동기 복제는 대기 서버가 멈추면 쓰기도 멈춰 1순위(가용성)와 충돌한다. 대신 주 서버가 갑자기 죽는 순간 확인 응답 전후의 쓰기가 일부 사라질 수 있다(측정에서는 0건, 4.2절).
 
@@ -175,6 +175,7 @@ flowchart LR
 
 ### 3.1 구성과 재현 방법
 - `terraform/`: `versions.tf` · `variables.tf`(검증 규칙: 관리자 CIDR에 0.0.0.0/0 금지, web 2\~4대) · `data.tf` · `network.tf`(VPC, 계층 3, ACL, 공인 IP 2, LB, 포트포워딩, 이그레스 거부) · `compute.tf`(역할별 VM, `modules/vm` 재사용) · `outputs.tf` · `terraform.tfvars.example`. 실제 키는 `terraform.tfvars`(권한 600, 저장소 제외), 비밀이 아닌 값은 `*.auto.tfvars`(저장소 제외).
+- 스토리지: 별도 볼륨 자원 없이 각 VM의 루트 디스크(`root_disk_size` 변수, 기본 20GiB)를 Terraform이 VM과 함께 만든다. DB 데이터 · 백업 파일은 각 VM 루트 디스크에 있고, 복제 슬롯 WAL 상한(2GB)으로 디스크가 차지 않게 했다.
 - cloud-init(`modules/vm/cloud-init.tftpl`): MTU 1450 고정(VPC 경로 MTU, V-시험에서 큰 패킷 유실 확인), 내부 apt 미러 고정, SSH 키만 허용, 역할별 패키지.
 - VM 안 설정도 코드: `config/deploy.sh init|wait|db|cache|web|ops|loadgen|all`이 Terraform output에서 주소를 읽어 ops-1 배스천 경유로 `config/roles/*.sh`를 실행한다. 비밀번호 5개는 `openssl rand`로 만들어 `config/.generated/secrets.env`(600, 저장소 제외)에만 두고 표준 입력으로 넘긴다. DB 단계는 실제 상태를 물어 주 서버를 판별하고, 쓰기 가능한 주 서버를 대기 서버로 다시 만들려 하면 멈춘다(`FORCE_REBUILD=yes`가 있어야 진행).
 
@@ -210,6 +211,29 @@ apply 시작부터 스모크 통과까지 **약 9분 38초**(대기 포함)였�
 | Trivy 0.56.2 → 0.76.2 (12/01 최종 코드) | Misconfigurations 0 | CloudStack 리소스용 내장 규칙이 없어 사실상 검사 대상 없음 (`evidence/static/trivy.txt`, `trivy-2.txt`) |
 | Checkov 3.2.255 → 3.4.11 (12/01 최종 코드) | 기본 규칙: 결과 없음 / **사용자 정책 3개: 통과 5 · 실패 0** | 기본 규칙에 CloudStack이 없어 사용자 정책(`terraform/policies/checkov/`)을 만듦: VM expunge, Redundant VPC, 외부 SSH 22번 금지. 위반 사본(expunge=false · 포트 22)에서 **실패 4 · 종료 코드 1**로 잡힘 (`checkov-2.txt`, `checkov-negative-2.txt`) |
 | **Policy as Code** (`terraform/policies/check_plan.py`) | 실제 plan 8개 규칙 PASS | 아래 |
+
+**도구 출력 발췌(12/01 최종 코드, 원본은 `evidence/static/`):**
+```text
+# tflint (preset all, 루트 · 하위 모듈) — tflint-3.txt
+exit=0                                   ← 최종 코드 0건
+1 issue(s) found:                        ← 위반 사본(required_version 삭제)
+versions.tf:1:1: Warning - terraform "required_version" attribute is required (terraform_required_version)
+exit=2
+
+# Checkov 사용자 정책 — checkov-2.txt / checkov-negative-2.txt
+Passed checks: 5, Failed checks: 0, Skipped checks: 0      ← 최종 코드
+Passed checks: 1, Failed checks: 4, Skipped checks: 0      ← 위반 사본(expunge=false, SSH 22)
+Check: CKV2_LAUNDRY_1 ... FAILED for resource: module.web.cloudstack_instance.this
+Check: CKV2_LAUNDRY_3 ... FAILED for resource: cloudstack_port_forward.ssh
+
+# Trivy config — trivy-2.txt
+│ .      │ terraform │         0         │   ← Misconfigurations 0 (CloudStack용 내장 규칙 없음)
+
+# Policy as Code — policy-check-3.txt / policy-check-negative-1.txt
+결과: FAIL 0 · WARN 0 · PASS 8                              ← 실제 plan
+[FAIL] P4 VM 합계 ≤ 16 vCPU · 32 GiB (계획 22 · 44)          ← 위반 plan, 종료 코드 1
+```
+조치하지 않은 항목은 없다. Trivy · Checkov 기본 규칙이 비어 있는 것은 CloudStack provider용 규칙이 없기 때문이며, 그래서 사용자 정책(Checkov 3개 + plan 검사 8개)으로 대신했다.
 
 Policy as Code는 plan JSON을 검사하는 Python 표준 라이브러리 스크립트로 만들었다(conftest 설치가 에이전트 안전 정책에 막혀 대체). `scripts/plan-check.sh`는 이전 plan을 먼저 지우고, plan이 실패하거나 정책을 어기면 plan 파일을 지워 apply할 수 없게 한다. plan JSON에는 API 키가 들어 있어 파일로 저장하지 않고 파이프로만 넘긴다.
 
@@ -261,7 +285,7 @@ Policy as Code는 plan JSON을 검사하는 Python 표준 라이브러리 스크
 | web-1 직접 초당 800건 · 1분(약 4.8만 건) | 켬 | 99.9%(적중 43,163 · 실패 27) | 4,867 | 4.8 / **22.4ms** | 0 |
 | 〃 | 끔 | — | 47,499(약 9.8배) | 4.2 / **394.6ms** | 0 |
 
-평상시 부하에서는 지연 차이가 없고 DB 부하만 약 1/6로 준다. 부하가 커지면 캐시가 없을 때 조회 p95가 약 18배(22.4 → 394.6ms) 나빠져, 캐시는 처리 한계 근처에서 지연을 지키는 역할을 한다. DB 커밋 수에는 감시 · 백업 · healthz 확인도 섞여 있어 조회 수와 정확히 같지는 않다.
+평상시 부하에서는 지연 차이가 없고 DB 부하만 약 1/6로 준다. 이 측정 구간(초당 800건 포함) VM별 메모리 사용률은 최대 약 11~20%로, 메모리는 병목이 아니었다(Prometheus `node_memory_MemAvailable_bytes`). 부하가 커지면 캐시가 없을 때 조회 p95가 약 18배(22.4 → 394.6ms) 나빠져, 캐시는 처리 한계 근처에서 지연을 지키는 역할을 한다. DB 커밋 수에는 감시 · 백업 · healthz 확인도 섞여 있어 조회 수와 정확히 같지는 않다.
 
 ### 4.2 장애 주입과 페일오버 측정
 방법(`scenarios/s1/`): loadgen 또는 Mac에서 0.2초마다 LB로 쓰기를 보내며(요청 제한 3초) 장애를 넣고, 성공 응답을 받은 쓰기가 새 주 서버에 있는지 대조한다. **쓰기 중단 = 첫 실패 요청을 보낸 시각 → 그 뒤 첫 성공 요청을 보낸 시각**(요청 제한이 3초라 오차 최대 약 3초). **감지 → 승격 = 감시 스크립트의 첫 실패 기록 → 승격 완료 기록**.
@@ -301,6 +325,8 @@ Policy as Code는 plan JSON을 검사하는 Python 표준 라이브러리 스크
 - 계층 ACL(`terraform/network.tf`): web은 80(관리자 /32 · VPC 대역) · 22/9100(ops에서), data는 5432/6379(web에서) · 5432(data 안 복제) · 22/5432/9100/9187(ops에서: 관리 · 백업 · 수집). 허용 · 차단을 실제로 시험(V2: 허용 = refused, 차단 = timeout).
 - DB 역할: 앱 `laundry`(자기 DB만), 복제 `replicator`, 감시 `failover`(슈퍼유저 아님 — `pg_promote` · `pg_reload_conf` 실행과 한 파라미터 ALTER SYSTEM만), exporter `prometheus`(pg_monitor, 로컬 소켓). 한계: 백업이 앱 계정을 써서 ops 대역에 앱 계정 접속이 열려 있다(읽기 전용 백업 계정으로 나누는 것이 남은 일).
 - 앱: 127.0.0.1에서만 받고 전용 계정 + systemd `ProtectSystem=strict` · `NoNewPrivileges`.
+- **전송 구간 암호화(12/01 추가):** DB 원격 접속을 pg_hba `hostssl`로만 허용하고 앱이 TLS로 접속한다. 적용 전 앱 연결 2개가 비암호화였고, 적용 뒤 앱 · 복제 연결 모두 TLSv1.3, 비암호화 시도는 `no pg_hba.conf entry … no encryption`으로 거부됐다(`evidence/security/db-ssl-before.txt`, `db-ssl-after.txt`). 서버 인증서가 Ubuntu 기본 자체 서명이라 앱은 인증서를 검증하지 않는다(암호화만, 서버 신원 확인은 남은 일).
+- **이번 범위에서 뺀 것:** 사용자 ↔ LB 구간 HTTPS(학교 내부망 · 공인 인증서 없음, 가상 라우터 LB의 TLS 종료는 시험하지 않음), web ↔ Valkey TLS, 저장 데이터(디스크) 암호화, 접근 기록의 장기 보존(현재 nginx · journald 기본 보관). 규제 요건이 있는 서비스로 키운다면 먼저 채울 부분이다.
 
 ### 5.2 이그레스(외부 반출) 차단 — 설계와 실제가 달랐던 부분
 설계에는 "이그레스는 VPC 내부 + 미러 + NTP만"으로 적었지만, 11/30 22:34에 확인해 보니 web-1 · db-2에서 `github.com` · `pastebin.com`이 200이었다(`evidence/s4/egress-check-1.txt`). 사용자 ACL은 거부 규칙이 없으면 이그레스를 허용했고, 정책 P2도 허용 규칙만 봐서 통과시켰다. 계층마다 이그레스 전체 거부 규칙을 허용 규칙 뒤 번호로 추가하고(provider가 규칙 번호를 지정하지 못해 생성 순서로 고정), 정책 P8을 만들었다. 이후 3계층 모두 외부 차단 · 미러 허용을 확인했다. 감시와 부하 발생기를 위해 ops 계층에만 LB 공인 주소 TCP 80을 허용했다(거부 규칙을 다시 만들어 뒤 번호로 보냄).
@@ -310,8 +336,23 @@ Policy as Code는 plan JSON을 검사하는 Python 표준 라이브러리 스크
 
 ### 5.4 시크릿 관리와 라이선스
 - API 키는 사람이 직접 발급해 `terraform.tfvars`(600)와 일회용 `tf.plan`(사용 후 삭제)에만 있고 AI 대화 · 화면에 넣지 않았다. 서비스 비밀번호는 무작위 생성 후 출력하지 않으며, 원격에는 표준 입력으로만 넘긴다(검증에서 sudo 명령줄에 비밀번호가 들어가던 두 곳을 찾아 고침).
-- gitleaks 8.30.1: 기준선 시점(커밋 13개) 이력 유출 0건(`evidence/s4/gitleaks/baseline-repo.json`), 이후 커밋 전 검사 훅(`.githooks/pre-commit`)으로 커밋마다 자동 검사(현재까지 모두 no leaks). 작업 폴더에서 잡힌 14건은 모두 저장소 제외 파일이며 제출 zip은 `git archive`로 추적 파일만 묶는다.
+- gitleaks 8.30.1: 기준선 시점(커밋 13개) 이력 유출 0건(`evidence/s4/gitleaks/baseline-repo.json`), 이후 커밋 전 검사 훅(`.githooks/pre-commit`)으로 커밋마다 자동 검사(현재까지 모두 no leaks). 작업 폴더에서 잡힌 14건은 모두 저장소 제외 파일이며 제출 zip은 `git archive`로 추적 파일만 묶는다(최종 점검은 5.5절).
 - 사용한 오픈소스와 라이선스는 `THIRD_PARTY.md`(PostgreSQL License, BSD, MIT, ISC, Apache-2.0, MPL-2.0(tflint), GPL-3.0(bc), HPND(Pillow), Terraform BUSL-1.1, k6 AGPL-3.0은 도구로 실행만 하고 제출물에 넣지 않음).
+
+### 5.5 제출 전 시크릿 점검
+안내서의 감점 조건(제출 파일 · 리포트 · 캡처 · 공개 저장소 커밋 이력에 실제 값)에 맞춰 세 곳을 같은 날 검사했다. 다시 실행할 수 있게 스크립트로 만들었다(`scripts/secret_check.sh`, `scripts/make_submission.py`).
+
+| 대상 | 검사 | 결과(12/01, 커밋 baa2706) |
+| --- | --- | --- |
+| 로컬 저장소 이력 | `gitleaks git --redact` | 커밋 33개, **유출 0건** |
+| 로컬 작업 폴더 | `gitleaks dir --redact` + 각 파일 `git check-ignore` | 14건 · 4개 파일(비밀번호 파일 2, `terraform.tfvars`, provider 문서 예시) **모두 저장소 제외 대상** → 제출 · 공개에 들어가지 않음 |
+| 추적 파일 이름 | tfstate · 실제 tfvars · .env · 키 · 비밀 파일 이름 검색 | 0개(State 백업은 저장소 밖으로 옮김) |
+| 제출 zip | `git archive`(추적 파일만) → zip → 압축 풀어 `gitleaks dir` · 금지 파일 이름 · NFC 검사 | 파일 217개, 금지 이름 0, **유출 0건** |
+| 공개용 사본 | `gitleaks git` · `gitleaks dir`, 내부 IP · 학번 · 로컬 경로 · PDF 글자 검색, 커밋 작성자 | 유출 0건, IP · 학번 · 경로 0, 작성자 GitHub noreply |
+
+원본: `evidence/secrets/secret-check.txt`, `zip-check.txt`(값은 모두 가림). 커밋 전 검사 훅이 이후 커밋도 매번 검사한다.
+
+**개인정보 노출 사고(비밀 값은 아님):** 처음 공개한 저장소의 `REPORT.pdf`에 학번이 남아 약 50분 공개됐다. 공개용 사본 스크립트가 PDF를 가림 처리하지 못하고 건너뛰었고, 마지막 자체 점검도 PDF 글자를 읽지 못해 놓쳤다(2차 검증 에이전트가 발견). 조치: 즉시 비공개 전환 → 저장소 삭제(이전 이력 제거) → 가린 본문 · 캡처로 PDF를 새로 만들어 같은 이름으로 다시 공개, 스크립트에 바이너리 건너뜀 목록과 PDF 글자 검사를 추가했다.
 
 ---
 
@@ -334,7 +375,7 @@ Policy as Code는 plan JSON을 검사하는 Python 표준 라이브러리 스크
 | 22:21:40.5 | 이전 주 서버 응답 | 펜싱(읽기 전용) |
 
 - **원인:** libpq는 연결 제한을 2초 미만으로 줄 수 없어 확인 1회가 약 3초 → 5회면 약 12초. 앱은 응답 없는 서버에 쿼리가 묶였다.
-- **조치 · 설계 변경:** 감시를 0.5초 간격 · 3회 · `timeout 1`로, 앱에 `query_timeout` 2초 + 시간 초과도 주 서버 재탐색 대상. **Terraform 변경은 없고** VM 설정 코드(`config/roles/ops.sh`, `config/deploy.sh`)와 앱(`app/db.js`)을 바꿨다(커밋 94a6da5). 이후 코드 검증에서 승격 명령이 판정용 1초 제한에 걸려 상태 저장 · 펜싱이 빠질 수 있는 문제를 찾아, 승격만 35초 제한 + 결과 재확인으로 고쳤다.
+- **조치 · 설계 변경:** 감시를 0.5초 간격 · 3회 · `timeout 1`로, 앱에 `query_timeout` 2초 + 시간 초과도 주 서버 재탐색 대상. **Terraform 변경은 없고** VM 설정 코드(`config/roles/ops.sh`, `config/deploy.sh`)와 앱(`app/db.js`)을 바꿨다(커밋 94a6da5). 이 대응이 기대는 인프라는 Terraform에 있다: DB VM 2대(`compute.tf`의 `db-1` · `db-2`, 같은 Medium 오퍼링), 계층 ACL에서 data 계층 안 5432(복제)와 ops → data 5432(감시 · 승격 · 백업) 허용(`network.tf`), DB VM 삭제 · 교체를 막는 정책 P7(`policies/check_plan.py`). 이후 코드 검증에서 승격 명령이 판정용 1초 제한에 걸려 상태 저장 · 펜싱이 빠질 수 있는 문제를 찾아, 승격만 35초 제한 + 결과 재확인으로 고쳤다.
 - **전후 수치:** 쓰기 중단 **14.9초 → 4.4초**(검증 반영 후 재측정 6.4초), 실패 7 → 2건, 손실 0 → 0건(`evidence/s1/before-partition`, `after-partition`, `after-review-partition`).
 - **포스트모템:** 근본 원인은 "감지 시간 = 확인 간격 × 횟수 × 확인 제한 시간"을 측정 없이 정한 것이다. 재발 방지는 감지 시간 예산을 SLO(30초)에서 거꾸로 나눠 정하고, 판정을 짧게 할수록 커지는 오탐 위험(가상 라우터 전환 끊김 최대 약 4초)을 "대기 서버도 안 보이면 승격하지 않음" 조건으로 줄이는 것이다. 남은 위험: 라우터가 복구되는 순간이 어긋나 멀쩡한 주 서버가 있는데 승격하는 경우, ops-1과 주 서버 사이만 끊기는 비대칭 단절(이때는 펜싱도 걸리지 않아 주 서버 2개가 될 수 있음).
 

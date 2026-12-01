@@ -18,15 +18,15 @@ wal_log_hints = on
 log_connections = off
 CONF
 
-# 2) pg_hba: 관리 구역만 다시 쓴다(web→앱 DB, data·ops→복제·백업, ops→수집)
+# 2) pg_hba: 관리 구역만 다시 쓴다(web→앱 DB, data·ops→복제·백업, ops→수집). 원격 접속은 모두 hostssl(암호화 연결만 허용, 12/01)
 sed -i '/# BEGIN laundry/,/# END laundry/d' $CONF/pg_hba.conf
 cat >> $CONF/pg_hba.conf <<HBA
 # BEGIN laundry (config/roles/db.sh가 관리)
-host    laundry      laundry      192.168.10.0/24   scram-sha-256
-host    laundry      laundry      192.168.30.0/24   scram-sha-256
-host    replication  replicator   192.168.20.0/24   scram-sha-256
-host    replication  replicator   192.168.30.0/24   scram-sha-256
-host    postgres     failover     192.168.30.0/24   scram-sha-256
+hostssl    laundry      laundry      192.168.10.0/24   scram-sha-256
+hostssl    laundry      laundry      192.168.30.0/24   scram-sha-256
+hostssl    replication  replicator   192.168.20.0/24   scram-sha-256
+hostssl    replication  replicator   192.168.30.0/24   scram-sha-256
+hostssl    postgres     failover     192.168.30.0/24   scram-sha-256
 # END laundry
 HBA
 
