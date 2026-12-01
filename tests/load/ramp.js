@@ -26,6 +26,8 @@ export const options = {
   },
 };
 
+let registered = false;   // VU별 상태(k6는 VU마다 모듈을 따로 실행)
+
 function day(offset) {
   const d = new Date(Date.now() + 9 * 3600e3 + offset * 86400e3); // KST
   return d.toISOString().slice(0, 10);
@@ -41,6 +43,12 @@ export default function () {
     res = http.post(`${BASE}/api/login`, JSON.stringify({ room, name: 'load' }),
       { headers: { 'Content-Type': 'application/json' }, tags: { kind: 'write' }, timeout: '5s' });
   } else {                  // 5% 예약 생성(대부분 409 충돌, 잠금 경합 포함)
+    // 예약은 등록된 호실 · 이름만 가능(12/01 앱 권한 확인 추가) → VU마다 처음 한 번 등록
+    if (!registered) {
+      http.post(`${BASE}/api/login`, JSON.stringify({ room: `k6-${__VU}`, name: 'load' }),
+        { headers: { 'Content-Type': 'application/json' }, tags: { kind: 'write' }, timeout: '5s' });
+      registered = true;
+    }
     const h = 7 + Math.floor(Math.random() * 14);
     const t = `${String(h).padStart(2, '0')}:00`, e = `${String(h + 1).padStart(2, '0')}:00`;
     res = http.post(`${BASE}/api/reservations`, JSON.stringify({ room: `k6-${__VU}`, name: 'load', date: day(1 + Math.floor(Math.random() * 2)), start_time: t, end_time: e, machine: Math.random() < 0.5 ? 'washer' : 'dryer' }),

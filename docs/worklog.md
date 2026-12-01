@@ -176,7 +176,7 @@
 ### 중단된 apply 이어서 하기 (18:30경)
 - VPN 연결 확인: OpenVPN 터널 10.8.x.x, 실습 VM 22번 포트 열림(`~/bin/vpncheck.sh`).
 - 고아 VM 조회(읽기 전용, `data "cloudstack_instance"` 이름 필터): cache-1 · ops-1 · loadgen-1-<학번> 세 대 모두 `Running`으로 클라우드에 있었다. 11/11 apply 때 만들어졌지만 State에 기록되지 않은 VM이다.
-- State 백업(`~/infra-final-private/terraform.tfstate.bak-20261130(저장소 밖으로 이동)`, 저장소 제외) 후 세 대를 `terraform import`로 State에 넣었다. State 19 → 22개.
+- State 백업(`evidence/deploy/terraform.tfstate.bak-20261130`, 12/01 저장소 밖 `~/infra-final-private/`로 옮김, 저장소 제외) 후 세 대를 `terraform import`로 State에 넣었다. State 19 → 22개.
 - import 뒤 plan: `Plan: 4 to add, 0 to change, 3 to destroy`. 세 VM이 `template = "Ubuntu_24.04" -> "5e526193-…" # forces replacement`로 교체 대상. 실제 템플릿은 같고, import가 템플릿을 ID 대신 이름으로 읽어 생기는 차이다(추정). 나머지 하나는 포트포워딩 2222 생성. web-1 · web-2 · db-1 · db-2와 네트워크는 변경 없음.
 - 사용자 승인 후 apply(`-parallelism=1`, `evidence/deploy/apply-2.log`): 세 VM 삭제는 10\~11초에 끝났으나 재생성 3건이 모두 `API error 431 … hostName … already exists`로 실패. 원인은 import한 State에 `expunge`가 없어 VM이 `Destroyed` 상태로 남은 것(데이터 소스 조회로 확인). 포트포워딩도 ops-1에 의존해 만들어지지 않음. State 22 → 19개. 저장된 plan 파일(키 포함)은 삭제.
 - 18:36 Destroyed VM 3대를 API로 expunge(`scripts/cs_expunge.py`, 키는 tfvars에서 읽고 출력하지 않음). 이벤트 VM.EXPUNGE 3건 성공(18:37:13\~18:37:33).
@@ -321,7 +321,7 @@
 ### 이그레스 거부 apply 결과 정리 (12/01 01:40\~01:50 KST)
 - apply-5 결과: 14:04 시작 → 15:05:58 UTC 종료(exit 1). web 규칙은 30분 38초 만에 생성 완료, data · ops는 `Timeout while waiting for async job to finish`로 State에 tainted(규칙 ID 비어 있음). CloudStack에서는 4개 거부 규칙이 모두 Active: data 11번, ops 5번, web 7번 · 8번(재시도로 중복, State에는 8번 f8c28b99만 있음).
 - 실제 동작 확인: web-1 · ops-1 · db-2 모두 github.com 차단, 내부 미러 200, LB 200, 복제 streaming, 15분 백업 정상.
-- State 정리(클라우드 변경 없음): State 백업(`~/infra-final-private/terraform.tfstate.bak-20261201-before-fix(저장소 밖으로 이동)`, 저장소 제외) 후 `state pull` → data · ops 항목에 실제 규칙 ID(e5c25ea3…, c97d5ec7…)를 넣고 taint 해제 → `state push`. 이후 plan `No changes`, 정책 8개 통과(`policy-check-3.txt`). 이 상태로 그대로 두면 Terraform이 같은 거부 규칙을 한 번 더 만들어 중복이 생기기 때문.
+- State 정리(클라우드 변경 없음): State 백업(`evidence/deploy/terraform.tfstate.bak-20261201-before-fix`, 12/01 저장소 밖 `~/infra-final-private/`로 옮김, 저장소 제외) 후 `state pull` → data · ops 항목에 실제 규칙 ID(e5c25ea3…, c97d5ec7…)를 넣고 taint 해제 → `state push`. 이후 plan `No changes`, 정책 8개 통과(`policy-check-3.txt`). 이 상태로 그대로 두면 Terraform이 같은 거부 규칙을 한 번 더 만들어 중복이 생기기 때문.
 - 남은 차이: web의 중복 거부 규칙 7번(912557e8…)은 State 밖에 있다(동작에는 영향 없음). 삭제는 사용자 승인 후.
 - 가상 라우터 작업이 느림: 규칙 1개 적용에 30분 이상 → 오늘 과부하 뒤 라우터 상태가 나쁜 것으로 추정. 리포트 SPOF · 한계에 기록.
 
@@ -408,3 +408,10 @@
 - 도구(`evidence/review/`): markdownlint-cli2(공식 컨테이너) 100건 — 전부 형식(빈 줄 93, 강조를 제목처럼 5, 코드 언어 1, 맨 주소 1) → 자동 수정(빈 줄만 바뀐 것을 빈 줄 제외 diff로 확인) · 수동 정리 → 0건(`markdownlint-after.txt`, 설정 `.markdownlint-cli2.jsonc`). lychee 링크 7개 오류 0, 본문 경로 61개 중 없는 5개는 모두 의도적으로 저장소에서 뺀 파일 · 줄임표. PDF: A4 · 구조 오류 없음 · 글꼴 포함 · 캡처 210ppi · 작성자 메타데이터 없음. 한글 글꼴이 Type 3로 들어감 → Noto Sans KR 웹 글꼴로 바꿔 봤지만 여전히 Type 3이고 쪽 수만 늘어 되돌림(Chrome/Skia의 내장 방식, 텍스트 검색 · 복사는 됨).
 - 검토 틀: Well-Architected 탐지 원칙 — 알림 없음 발견 → Prometheus 알림 규칙 7개 + Alertmanager(0.26.0, Ubuntu 패키지) → 같은 VM webhook 기록기. 시험(`evidence/alerts/alert-test.txt`): web-2 nginx 중지 09:59:14 UTC → WebInstanceDown 09:59:38(24초), LB는 계속 200 · ServiceDown 없음, 재시작 → 해결 10:00:38. 대기 DB 중지 10:01:10 → DBReplicationBroken 10:02:03(53초) → 재시작 → 해결 10:02:33. 외부 전달은 이그레스 정책상 불가(기록만). 캡처 c6.
 - 리포트: 맨 앞 요약, 4.5 탐지와 알림, 그림 1\~4 제목, S1 · S4 영향 · 잘된 점/아쉬운 점/운이 좋았던 점 · 조치 항목 표(Google SRE 포스트모템 양식), 5.6 STRIDE 표, 5.1 입력 검증 서술, 2.3 대응 흐름에 알림 단계. 맞춤법 웹 검사기는 본문 외부 전송이라 쓰지 않음.
+
+### 3차 다관점 검토 반영 · 앱 권한 수정 (12/01 KST 19:15\~20:30, 사용자 요청)
+- 관점별 읽기 전용 검증 에이전트 7개(채점자, SRE 면접관, 보안 감사, 측정 방법론, 재현성, 학술 정직성, 가독성 · 비용)를 동시에 돌림. 비밀 파일 · 클라우드 · 네트워크 접근 금지.
+- 보안 감사 지적(앱): 공개 조회가 이름(로그인 수단)까지 반환, 예약 생성 · 삭제에 거주자 확인 없음, 저장형 XSS 2곳(툴팁 `innerHTML`, 관리자 onclick 문자열). 수정 전 시험(`evidence/security/app-authz-before.txt`, 19:38) → `app/server.js` · `public/app.js` · `public/admin.js` 수정 → `deploy.sh web` 재배포(사용자 승인, `redeploy-web-authz.log`) → 수정 후 시험(`app-authz-after.txt`): 사칭 예약 201 → 403, 이름 없이 삭제 200 → 400, HTML 호실 200 → 400, 이름 노출 · `X-Powered-By` 없음. 부하 스크립트는 예약 전 VU마다 한 번 등록하도록 바꾸고 초당 50건 40초 확인(서버 오류 0, `ramp-smoke-after-authz.json`).
+- SRE 지적 "DBReplicationLagHigh 지표 이름이 틀렸을 수 있음" → DB exporter · Prometheus에서 지표 수집 확인, 규칙 식 유효(`evidence/alerts/lag-metric-check.txt`). 지적이 틀린 사례.
+- 측정 · 정직성 지적 반영(리포트): LB 경유 1,200 · 1,600 · 2,000/s 통과 기록 추가, 400/s를 "운영 기준(판단)"으로, 처리 못 한 요청(dropped)을 실패율에 반영(600/s 0.58%, 쉰 뒤 800/s 1.8\~22.5%), 190/s = VU 상한 ÷ 5초, S1 대표값을 최종 코드 6.5초로 · 첫 성공 응답 기준 6.8\~7.4초 추가, 손실 0의 의미, 캐시 배율 단정 철회, SLO 360회 표본 한계, 수치 목표를 측정 뒤 정한 사실 공개, S4 목표를 비교형으로, 자동 승인 기간을 제출까지로 명시. 원본 k6 JSON에서 다시 계산해 확인.
+- 계정 자원 한도 조회(읽기 전용): VM 24 · vCPU 24 · 메모리 48GiB · 주 스토리지 360GB 중 사용 12 · 18 · 36GiB · 260GB(다른 과목 VM 5대 포함). README에 디스크 한도 추가.

@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 
 // 필수 환경 변수가 없으면 약한 기본값으로 뜨지 않고 바로 종료한다
 const missingEnv = ['DB_HOSTS', 'DB_PASSWORD', 'ADMIN_PASSWORD'].filter(k => !process.env[k]);
@@ -10,6 +11,7 @@ if (missingEnv.length) {
 }
 
 const app = express();
+app.disable('x-powered-by');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 // DB: 주 서버를 직접 찾아 연결(db.js), 캐시: Valkey 조회 캐시(cache.js, 없어도 동작)
 const db = require('./db');
@@ -22,8 +24,26 @@ const wrap = fn => (req, res, next) => fn(req, res, next).catch(err => {
   if (!res.headersSent) res.status(500).json({ error: '서버 오류가 발생했습니다' });
 });
 
+// 관리자 비밀번호 비교: 길이 · 내용과 무관하게 같은 시간이 걸리도록 해시 뒤 timingSafeEqual(보안 감사 반영, 12/01)
+const sha = v => crypto.createHash('sha256').update(String(v ?? '')).digest();
+const isAdminPassword = v => typeof v === 'string' && crypto.timingSafeEqual(sha(v), sha(ADMIN_PASSWORD));
+
+// 입력 형식: 호실은 영문 · 숫자 · 한글 · 하이픈 20자 이내(HTML · 스크립트 문자를 막음), 이름은 30자 이내
+const ROOM_RE = /^[0-9A-Za-z가-힣-]{1,20}$/;
+const NAME_MAX = 30;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const validRoom = v => typeof v === 'string' && ROOM_RE.test(v.trim());
+const validName = v => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= NAME_MAX;
+
+// 쓰기 요청의 본인 확인: 호실과 이름이 등록된 거주자와 일치해야 한다.
+// 이름은 공개 조회에 나오지 않으므로(아래 GET) 호실을 아는 것만으로는 남의 예약을 만들거나 지울 수 없다.
+async function isResident(room, name) {
+  const { rows } = await query('SELECT 1 FROM users WHERE room = $1 AND name = $2', [room, name]);
+  return rows.length > 0;
+}
+
 function requireAdmin(req, res, next) {
-  if (req.headers['x-admin-password'] !== ADMIN_PASSWORD) {
+  if (!isAdminPassword(req.headers['x-admin-password'])) {
     return res.status(401).json({ error: '관리자 비밀번호가 올바르지 않습니다' });
   }
   next();
@@ -69,7 +89,8 @@ app.get('/healthz', async (req, res) => {
     if (!writable) await query('SELECT 1');   // 재탐색 뒤 새 주 서버로 확인(실패하면 503)
     res.json({ status: 'ok', web: os.hostname(), db: db.currentHost(), cache: cache.status(), switched: !writable });
   } catch (err) {
-    res.status(503).json({ status: 'db_unavailable', web: os.hostname(), error: err.message });
+    console.error('❌ healthz:', err.message);   // 오류 내용(내부 주소가 들어갈 수 있음)은 응답에 싣지 않고 로그에만
+    res.status(503).json({ status: 'db_unavailable', web: os.hostname() });
   }
 });
 app.use(express.static(path.join(__dirname, 'public')));
@@ -89,6 +110,7 @@ app.post('/api/login', wrap(async (req, res) => {
   const name = req.body.name.trim();
 
   if (!room || !name) return res.status(400).json({ error: '호실과 이름을 입력해주세요' });
+  if (!validRoom(room) || !validName(name)) return res.status(400).json({ error: '입력 형식이 올바르지 않습니다' });
 
   // 없으면 등록, 있으면 기존 값 반환을 한 문장으로(왕복 1회)
   const upsert = () => query(
@@ -117,7 +139,7 @@ app.post('/api/login', wrap(async (req, res) => {
 // GET /api/reservations?date=YYYY-MM-DD
 app.get('/api/reservations', wrap(async (req, res) => {
   const { date } = req.query;
-  if (!date) return res.status(400).json({ error: '날짜를 입력해주세요' });
+  if (typeof date !== 'string' || !DATE_RE.test(date)) return res.status(400).json({ error: '날짜를 입력해주세요' });
 
   const cached = await cache.getReservations(date);
   if (cached) {
@@ -126,7 +148,8 @@ app.get('/api/reservations', wrap(async (req, res) => {
   }
 
   const { rows } = await query(
-    'SELECT * FROM reservations WHERE date = $1 ORDER BY start_time',
+    // 이름은 본인 확인에 쓰이므로 공개 조회에 싣지 않는다(보안 감사 반영, 12/01)
+    'SELECT id, room, date, start_time, end_time, machine FROM reservations WHERE date = $1 ORDER BY start_time',
     [date]
   );
   await cache.setReservations(date, rows);
@@ -143,7 +166,7 @@ app.post('/api/reservations', wrap(async (req, res) => {
   }
   // 타입 검사: JSON 배열 · 숫자를 보내면 정규식 · 문자열 비교를 우회해 이중 예약처럼 보이는 행이 생길 수 있다
   if (![room, name, date, start_time, end_time, machine].every(v => typeof v === 'string') ||
-      !['washer', 'dryer', 'both'].includes(machine)) {
+      !['washer', 'dryer', 'both'].includes(machine) || !validRoom(room) || !validName(name)) {
     return res.status(400).json({ error: '입력 형식이 올바르지 않습니다' });
   }
 
@@ -169,6 +192,10 @@ app.post('/api/reservations', wrap(async (req, res) => {
     }
   }
 
+  if (!await isResident(room.trim(), name.trim())) {
+    return res.status(403).json({ error: '등록된 호실 · 이름이 아닙니다. 다시 로그인해주세요' });
+  }
+
   // 웹 서버가 여러 대라 "조회 후 삽입" 사이에 다른 서버가 끼어들 수 있다(이중 예약).
   // DB 함수 create_reservation이 날짜별 잠금 · 충돌 확인 · 삽입을 한 번에 처리한다(왕복 1회, schema.sql).
   const { rows: [{ result }] } = await query(
@@ -188,12 +215,16 @@ app.post('/api/reservations', wrap(async (req, res) => {
 // DELETE /api/reservations/:id
 app.delete('/api/reservations/:id', wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const { room } = req.body;
+  const { room, name } = req.body;
+  if (!validRoom(room) || !validName(name)) return res.status(400).json({ error: '호실과 이름을 입력해주세요' });
 
   const { rows: [reservation] } = await query('SELECT * FROM reservations WHERE id = $1', [id]);
 
   if (!reservation) return res.status(404).json({ error: '예약을 찾을 수 없습니다' });
-  if (reservation.room !== room?.trim()) return res.status(403).json({ error: '호실 번호가 일치하지 않습니다' });
+  // 호실만 비교하면 공개 조회로 알 수 있는 호실 · 순번 id로 남의 예약을 지울 수 있다 → 등록된 이름까지 확인
+  if (reservation.room !== room.trim() || !await isResident(room.trim(), name.trim())) {
+    return res.status(403).json({ error: '본인 예약만 취소할 수 있습니다' });
+  }
 
   await query('DELETE FROM reservations WHERE id = $1', [id]);
   await cache.invalidate(reservation.date);
@@ -203,7 +234,10 @@ app.delete('/api/reservations/:id', wrap(async (req, res) => {
 // PATCH /api/users/name
 app.patch('/api/users/name', wrap(async (req, res) => {
   const { room, oldName, newName } = req.body;
-  const trimmedNew = newName?.trim();
+  if (!validRoom(room) || typeof oldName !== 'string' || !validName(newName)) {
+    return res.status(400).json({ error: '정보를 올바르게 입력해주세요' });
+  }
+  const trimmedNew = newName.trim();
 
   if (!room || !oldName || !trimmedNew) {
     return res.status(400).json({ error: '정보를 올바르게 입력해주세요' });
@@ -225,7 +259,7 @@ app.patch('/api/users/name', wrap(async (req, res) => {
 
 // POST /api/admin/login
 app.post('/api/admin/login', (req, res) => {
-  if (req.body.password !== ADMIN_PASSWORD) {
+  if (!isAdminPassword(req.body.password)) {
     return res.status(401).json({ error: '비밀번호가 올바르지 않습니다' });
   }
   res.json({ success: true });
@@ -251,9 +285,9 @@ app.get('/api/admin/users', requireAdmin, wrap(async (req, res) => {
 
 // PATCH /api/admin/users/:room
 app.patch('/api/admin/users/:room', requireAdmin, wrap(async (req, res) => {
-  const room = decodeURIComponent(req.params.room);
-  const name = req.body.name?.trim();
-  if (!name) return res.status(400).json({ error: '이름을 입력해주세요' });
+  const room = req.params.room;   // Express가 이미 한 번 디코딩한다(두 번 풀면 '%'에서 500)
+  if (!validName(req.body.name)) return res.status(400).json({ error: '이름을 입력해주세요(30자 이내)' });
+  const name = req.body.name.trim();
 
   const { rows: [user] } = await query('SELECT * FROM users WHERE room = $1', [room]);
   if (!user) return res.status(404).json({ error: '등록된 거주자를 찾을 수 없습니다' });
@@ -267,7 +301,7 @@ app.patch('/api/admin/users/:room', requireAdmin, wrap(async (req, res) => {
 
 // DELETE /api/admin/users/:room
 app.delete('/api/admin/users/:room', requireAdmin, wrap(async (req, res) => {
-  const room = decodeURIComponent(req.params.room);
+  const room = req.params.room;   // Express가 이미 한 번 디코딩한다(두 번 풀면 '%'에서 500)
   const { deleteReservations } = req.body;
 
   const { rows: [user] } = await query('SELECT * FROM users WHERE room = $1', [room]);

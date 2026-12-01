@@ -389,7 +389,13 @@ function renderBar(machine, barId) {
 
 function showBlockTooltip(e, r) {
   const tooltip = document.getElementById('timeline-tooltip');
-  tooltip.innerHTML = `${r.room} &nbsp;·&nbsp; ${r.start_time} ~ ${r.end_time}<br><span style="opacity:0.75;font-weight:500">${MACHINE_LABELS[r.machine]}</span>`;
+  // 서버 값은 textContent로만 넣는다(innerHTML에 넣으면 저장형 XSS, 보안 감사 반영 12/01)
+  const line = document.createElement('div');
+  line.textContent = `${r.room} · ${r.start_time} ~ ${r.end_time}`;
+  const sub = document.createElement('span');
+  sub.style.cssText = 'opacity:0.75;font-weight:500';
+  sub.textContent = MACHINE_LABELS[r.machine] || r.machine;
+  tooltip.replaceChildren(line, sub);
   tooltip.classList.remove('hidden');
   moveBlockTooltip(e);
 }
@@ -557,7 +563,7 @@ async function handleCancel(session) {
     const res = await fetch(`/api/reservations/${state.cancelTargetId}`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ room: session.room })
+      body: JSON.stringify({ room: session.room, name: session.name })
     });
 
     const json = await res.json();
@@ -602,7 +608,7 @@ function minToTime(m) {
 function pad(n) { return String(n).padStart(2, '0'); }
 
 function escHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function showToast(msg, type = 'success') {

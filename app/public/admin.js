@@ -149,8 +149,8 @@ function renderUsers(users) {
         </div>
         <div class="user-meta">등록일: ${regDate}</div>
         <div class="user-actions">
-          <button class="btn-outline" onclick="openEditModal('${escAttr(u.room)}', '${escAttr(u.name)}')">이름 수정</button>
-          <button class="btn-danger" onclick="openDeleteModal('${escAttr(u.room)}', '${escAttr(u.name)}', ${u.total_count})">삭제</button>
+          <button class="btn-outline" data-action="edit" data-room="${escHtml(u.room)}" data-name="${escHtml(u.name)}">이름 수정</button>
+          <button class="btn-danger" data-action="delete" data-room="${escHtml(u.room)}" data-name="${escHtml(u.name)}" data-count="${Number(u.total_count) || 0}">삭제</button>
         </div>
       </div>
     `;
@@ -195,7 +195,7 @@ function renderReservations(reservations) {
           <td>${escHtml(r.name)}</td>
           <td>${r.start_time} ~ ${r.end_time}</td>
           <td><span class="machine-chip chip-${r.machine}">${MACHINE_LABELS[r.machine]}</span></td>
-          <td><button class="btn-danger" onclick="deleteReservation(${r.id})">삭제</button></td>
+          <td><button class="btn-danger" data-action="delete-reservation" data-id="${Number(r.id)}">삭제</button></td>
         </tr>
       `;
     }).join('');
@@ -378,12 +378,19 @@ function formatDateLabel(isoDate) {
 function escHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function escAttr(str) {
-  return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-}
+// 버튼 동작: 문자열 onclick에 값을 끼워 넣지 않고 data-* 속성 + 이벤트 위임으로 처리한다.
+// (이전 escAttr는 &를 처리하지 않아 이름에 &#39; 를 넣으면 onclick 안 JS 문자열이 깨졌다: 저장형 XSS, 보안 감사 반영 12/01)
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const { action, room, name, count, id } = btn.dataset;
+  if (action === 'edit') openEditModal(room, name);
+  else if (action === 'delete') openDeleteModal(room, name, Number(count));
+  else if (action === 'delete-reservation') deleteReservation(Number(id));
+});
 
 function showToast(msg, type = 'success') {
   const container = document.getElementById('toast-container');

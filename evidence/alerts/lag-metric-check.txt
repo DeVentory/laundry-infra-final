@@ -1,0 +1,7 @@
+# DBReplicationLagHigh 지표 존재 확인 12/01 19:42 KST — 규칙 식 max(pg_replication_slots_pg_wal_lsn_diff) > 512MB
+## db-1 exporter(9187)
+pg_replication_slot_slot_is_active{slot_name="db2"} 1
+pg_replication_slots_pg_wal_lsn_diff{database="",server="/run/postgresql:5432",slot_name="db2"} 0
+## ops-1 Prometheus 질의 결과 값
+db2 0
+판정: 지표가 수집되고 있어 규칙 식은 유효(값 0 = 지연 없음). 실제로 울려 보는 시험은 하지 않음.

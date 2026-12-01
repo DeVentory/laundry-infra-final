@@ -4,7 +4,7 @@
 
 ## 구성
 
-- VPC 1개(가상 라우터 이중화) · 계층 3개(web / data / ops) · 계층별 ACL(인바운드 최소 허용, 이그레스 전체 거부 + 미러 · NTP만, ops 계층만 LB 주소 TCP 80 추가)
+- VPC 1개(Redundant VPC, 가상 라우터 이중화 설정) · 계층 3개(web / data / ops) · 계층별 ACL(인바운드 최소 허용, 이그레스 전체 거부 + 미러 · NTP만, ops 계층만 LB 주소 TCP 80 추가)
 - web 2대(nginx + Node.js) ← 가상 라우터 LB, PostgreSQL 16 주 · 대기(비동기 복제, 자동 승격 + 펜싱), Valkey 캐시
 - ops-1: 배스천, Prometheus + blackbox, 15분 백업, 페일오버 감시 / loadgen-1: k6
 
@@ -44,12 +44,13 @@ flowchart LR
 
 | 항목 | 목표 | 측정값 |
 | --- | --- | --- |
-| 가용성(평상시 30분, 초당 50건) | 월 99.5% | 100%(360/360), 요청 90,499건 실패 0 |
+| 가용성(평상시 30분 1회, 초당 50건) | 월 99.5% | LB 감시 360/360, 요청 90,499건 서버 오류 0(30분 표본이라 월 목표 달성 증명은 아님) |
 | 조회 p95(평상시) | 200ms 이하 | 8.9ms |
-| DB 주 서버 다운 시 쓰기 중단 | 30초 이내 | 14.9초 → 개선 후 4.4\~6.5초(3회), 응답받은 쓰기 손실 0건 |
-| 백업 복원 RTO / RPO | — / 15분 | 약 4초 / 최대 15분(서버 장애는 측정상 손실 0, 비동기 복제라 보장은 아님) |
-| 처리 한계 | — | web 1대 초당 1,600건(p95 26ms), LB 경유 운영 한계 초당 약 400건(판단) |
-| 비밀 값 교체 중 실패 | — | 22건 → 개선 후 4건, 이전 비밀번호 거부 확인 |
+| DB 주 서버 네트워크 단절 시 쓰기 중단 | 30초 이내 | 약 15초 → 개선 후 4.4\~6.5초(3회, 최종 코드 6.5초), 응답받은 쓰기 손실 0건(비동기 손실 구간은 시험 못 함) |
+| 백업 복원 / RPO | — / 15분 | 복원 작업 약 4초(앱 전환 제외) / 최대 15분 |
+| 처리 한계 | — | web 1대 초당 1,600건(p95 26ms). LB 경유는 쉬었다 몰리면 무너짐 → 운영 기준 초당 약 400건(판단) |
+| 비밀 값 교체 중 실패 | 단순 방식보다 줄이기 | 22건 → 개선 후 3\~4건(최종 스크립트 3건), 이전 비밀번호 거부 확인 |
+| 앱 권한 시험 | 사칭 · 남의 예약 삭제 · HTML 저장 거부 | 수정 전 모두 허용 → 수정 후 모두 거부 |
 | 탐지 · 알림 | — | 규칙 7개, web 한 대 중지 24초 · 대기 DB 중지 53초 만에 알림, 해결 알림 확인(외부 전달은 이그레스 정책상 불가) |
 | DB 전송 구간 암호화 | — | 앱 · 복제 연결 TLSv1.3, 비암호화 접속 거부(`hostssl`) |
 | 캐시 효과 | — | 적중률 99.3\~99.9%, DB 커밋 약 1/6\~1/10, web-1 직접 초당 800건에서 조회 p95 394.6 → 22.4ms |
@@ -66,12 +67,22 @@ cd .. && config/deploy.sh all                   # cloud-init 대기 → DB 복�
 git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 ```
 
-- 필요: macOS(zsh · BSD sed), Terraform ≥ 1.5(스크립트는 `~/.local/bin/terraform` 경로 사용), Node.js · npm, Python 3, openssl · curl(k6 내려받기에 인터넷 필요), 학교 VPN, gitleaks
+- 필요: macOS(zsh · BSD sed), Terraform ≥ 1.5(스크립트는 `~/.local/bin/terraform` 경로 사용), Node.js · npm, Python 3, openssl · curl(k6 내려받기에 인터넷 필요), 학교 VPN, gitleaks(`gitleaks git` 하위 명령이 있는 8.x). Docker는 필요 없다(tflint 컨테이너 실행 때만). Pillow · pdftotext · checkov · tflint는 제출 · 공개 · 정적 분석용이라 재현에는 필요 없다.
+- `terraform.tfvars` 작성:
+  - `admin_cidr`: Mac의 VPN 주소(10.8.0.x)가 아니라 **클라우드가 보는 출발지**를 /32로 넣는다. 이 학교 VPN에서는 `10.0.x.x/32`였다(콘솔 이벤트의 로그인 출발지로 확인). 틀리면 plan · apply는 통과하고 `deploy.sh`의 첫 SSH와 healthz가 시간 초과로 끝난다.
+  - `name_prefix`: 영문 소문자 · 숫자 · 하이픈만(VM 이름 뒤에 붙음, 예: 학번 숫자).
+- 자원 한도: 기본 구성은 VM 7대, 10 vCPU · 20GiB, 루트 디스크 7 × 20GiB = 140GiB, 공인 IP 2개다. apply 전에 콘솔 대시보드에서 VM · vCPU · 메모리 · 주 스토리지의 남은 한도를 확인하고, `terraform/policies/limits.json`의 budget(작성자 계정 기준 16 vCPU · 32GiB)을 본인 남은 한도로 고친다.
+- 준비 대기와 재실행: apply 뒤 cloud-init이 최대 약 10분 걸린다. `config/deploy.sh all`의 대기 단계(`wait`)는 VM마다 한 번만 확인하므로, 실패하면 몇 분 뒤 다시 실행한다. `all`은 다시 실행해도 안전하다(비밀번호를 새로 만들지 않음). 실측: apply 약 4.5분 + cloud-init 약 2.5분 + deploy 약 1분.
+- 접속 범위: LB "공인" 주소는 학교 VPN 안쪽 주소이고 `admin_cidr`와 VPC 안에서만 열린다. 확인하는 사람도 VPN을 써야 한다.
+- 관리자 페이지 `/admin` 비밀번호는 `config/.generated/secrets.env`의 `ADMIN_PASSWORD`다.
+- `web_count`는 변수상 2\~4지만 `deploy.sh` · 시나리오 스크립트는 web-1 · web-2만 다루므로 **2만 지원**한다.
+- Solid Cloud 전용 값: zone `DKU`, 템플릿 `Ubuntu_24.04`, 오퍼링 Small · Medium, apt 미러 `10.0.x.x`(이그레스 거부 때문에 필수), `scripts/cs_expunge.py`의 API 주소. 다른 CloudStack에서는 `variables.tf`, `policies/limits.json`, `config/roles/db.sh`의 pg_hba 대역(192.168.10/20/30.0/24)을 함께 고친다.
 - SSH: `terraform.tfvars`의 `ssh_public_keys`와 짝인 개인 키가 기본 위치(`~/.ssh/id_*`) 또는 ssh-agent에 있어야 한다(`config/.generated/ssh_config`는 `BatchMode yes`).
 - Terraform 경로: 스크립트는 `TF_BIN` → PATH의 `terraform` → `~/.local/bin/terraform` 순으로 찾는다.
 - apply 뒤 `terraform/tf.plan`은 지운다(API 키가 들어 있음, 저장소 제외 대상).
 - 확인: `curl http://<LB 공인 IP>/healthz` → `{"status":"ok", ...}`
-- 시나리오 재현: `scenarios/s1/run-partition.sh`(DB 단절), `scenarios/s4/run-rotation.sh`(비밀번호 교체)
+- 시나리오 재현: `scenarios/s1/run-partition.sh`(DB 단절), `scenarios/s4/run-rotation.sh`(비밀번호 교체), `scenarios/security/app-authz.sh <LB> <결과 파일>`(앱 권한 시험)
+- 정리: `ALLOW_DESTROY=1 scripts/plan-check.sh -destroy` → `cd terraform && terraform apply tf.plan` → `rm tf.plan`. 실패해서 Destroyed로 남은 VM은 `python3 -I scripts/cs_expunge.py terraform/terraform.tfvars <VM ID>`로 완전히 지운다. 다시 만들 때는 `config/.generated/known_hosts`를 지운다.
 
 ### 운영 변수 · 페일오버 뒤 복구
 
@@ -83,7 +94,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 
 페일오버 뒤에는 `config/deploy.sh db`(이전 주 서버가 펜싱돼 있으면 자동 판별해 새 주 서버의 대기로 다시 만듦) → `config/deploy.sh ops`(감시 상태 자동 갱신) 순서로 실행한다. DB 한 대가 응답하지 않으면 판별이 멈추므로 상태를 확인한 뒤 `DB_PRIMARY_NAME`을 지정한다.
 
-- 부하 시험: `tests/load/ramp.js`(k6)
+- 부하 시험: `tests/load/ramp.js`(k6). 예: `ssh -F config/.generated/ssh_config loadgen-1 'cd ~/load && k6 run -e BASE=http://<LB> -e STAGES=50 -e STEP=60s ramp.js'`
 
 ## 저장소 구조
 

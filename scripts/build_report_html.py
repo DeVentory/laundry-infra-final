@@ -13,17 +13,19 @@ page = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
   h2 {{ font-size: 15pt; margin-top: 28px; border-bottom: 1px solid #bbb; padding-bottom: 4px; break-after: avoid; }}
   h3 {{ font-size: 12pt; margin-top: 18px; break-after: avoid; }}
   table {{ border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9pt; break-inside: avoid; }}
-  th, td {{ border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; }}
+  th, td {{ border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }}
+  td:first-child, th:first-child {{ min-width: 4.5em; }}
+  p:has(+ table), p:has(+ pre), p:has(+ .mermaid) {{ break-after: avoid; }}
   th {{ background: #f0f0f0; }}
   code {{ font-family: "D2Coding", "SF Mono", Menlo, monospace; font-size: 9pt; background: #f4f4f4; padding: 0 3px; border-radius: 3px; }}
-  pre {{ background: #f6f6f6; padding: 8px; border-radius: 4px; overflow-x: auto; break-inside: avoid; }}
+  pre {{ background: #f6f6f6; padding: 8px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }}
   pre code {{ background: none; padding: 0; }}
   .mermaid {{ text-align: center; margin: 10px 0; break-inside: avoid; }}
   img {{ max-width: 100%; border: 1px solid #ddd; break-inside: avoid; }}
   hr {{ border: none; border-top: 1px solid #ddd; }}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
 </head><body><div id="content">불러오는 중…</div>
 <script id="md" type="text/plain">{html.escape(md)}</script>
 <script>
