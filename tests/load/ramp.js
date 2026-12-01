@@ -45,9 +45,10 @@ export default function () {
   } else {                  // 5% 예약 생성(대부분 409 충돌, 잠금 경합 포함)
     // 예약은 등록된 호실 · 이름만 가능(12/01 앱 권한 확인 추가) → VU마다 처음 한 번 등록
     if (!registered) {
-      http.post(`${BASE}/api/login`, JSON.stringify({ room: `k6-${__VU}`, name: 'load' }),
+      const lr = http.post(`${BASE}/api/login`, JSON.stringify({ room: `k6-${__VU}`, name: 'load' }),
         { headers: { 'Content-Type': 'application/json' }, tags: { kind: 'write' }, timeout: '5s' });
-      registered = true;
+      serverErrors.add(lr.status === 0 || lr.status >= 500);
+      registered = lr.status === 200;   // 실패하면 다음 반복에서 다시 등록(예약이 403으로만 끝나 쓰기 부하가 줄어드는 것 방지)
     }
     const h = 7 + Math.floor(Math.random() * 14);
     const t = `${String(h).padStart(2, '0')}:00`, e = `${String(h + 1).padStart(2, '0')}:00`;

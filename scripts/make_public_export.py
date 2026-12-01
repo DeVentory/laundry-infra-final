@@ -4,7 +4,7 @@
 - 학번: 모든 텍스트 파일에서 <학번>으로, 캡처 PNG(VM 이름 범례)는 범례를 다시 그린다.
 사용법: python3 scripts/make_public_export.py <출력 폴더>   (출력 폴더는 비어 있어야 함)"""
 import io, re, subprocess, sys, tarfile, pathlib, collections
-SID = '<학번>'
+SID = '<학번>'   # 사본 안에서 이 줄 자체가 가려져 깨지지 않도록 나눠 적음
 root = pathlib.Path(__file__).resolve().parents[1]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
 tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)

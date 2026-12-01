@@ -48,12 +48,12 @@ flowchart LR
 | 조회 p95(평상시) | 200ms 이하 | 8.9ms |
 | DB 주 서버 네트워크 단절 시 쓰기 중단 | 30초 이내 | 약 15초 → 개선 후 4.4\~6.5초(3회, 최종 코드 6.5초), 응답받은 쓰기 손실 0건(비동기 손실 구간은 시험 못 함) |
 | 백업 복원 / RPO | — / 15분 | 복원 작업 약 4초(앱 전환 제외) / 최대 15분 |
-| 처리 한계 | — | web 1대 초당 1,600건(p95 26ms). LB 경유는 쉬었다 몰리면 무너짐 → 운영 기준 초당 약 400건(판단) |
+| 처리 한계 | — | web 1대 초당 1,600건(p95 26ms). LB 경유는 쉬었다 몰리면 무너지는 것으로 보임(추정) → 운영 기준 초당 약 400건(판단) |
 | 비밀 값 교체 중 실패 | 단순 방식보다 줄이기 | 22건 → 개선 후 3\~4건(최종 스크립트 3건), 이전 비밀번호 거부 확인 |
 | 앱 권한 시험 | 사칭 · 남의 예약 삭제 · HTML 저장 거부 | 수정 전 모두 허용 → 수정 후 모두 거부 |
 | 탐지 · 알림 | — | 규칙 7개, web 한 대 중지 24초 · 대기 DB 중지 53초 만에 알림, 해결 알림 확인(외부 전달은 이그레스 정책상 불가) |
 | DB 전송 구간 암호화 | — | 앱 · 복제 연결 TLSv1.3, 비암호화 접속 거부(`hostssl`) |
-| 캐시 효과 | — | 적중률 99.3\~99.9%, DB 커밋 약 1/6\~1/10, web-1 직접 초당 800건에서 조회 p95 394.6 → 22.4ms |
+| 캐시 효과 | — | 적중률 99.3\~99.9%, DB 커밋 약 1/6\~1/10, web-1 직접 초당 800건 1회 측정에서 조회 p95 394.6 → 22.4ms(조건마다 1회라 배율은 불안정) |
 
 ## 실행 방법
 
@@ -71,7 +71,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 - `terraform.tfvars` 작성:
   - `admin_cidr`: Mac의 VPN 주소(10.8.0.x)가 아니라 **클라우드가 보는 출발지**를 /32로 넣는다. 이 학교 VPN에서는 `10.0.x.x/32`였다(콘솔 이벤트의 로그인 출발지로 확인). 틀리면 plan · apply는 통과하고 `deploy.sh`의 첫 SSH와 healthz가 시간 초과로 끝난다.
   - `name_prefix`: 영문 소문자 · 숫자 · 하이픈만(VM 이름 뒤에 붙음, 예: 학번 숫자).
-- 자원 한도: 기본 구성은 VM 7대, 10 vCPU · 20GiB, 루트 디스크 7 × 20GiB = 140GiB, 공인 IP 2개다. apply 전에 콘솔 대시보드에서 VM · vCPU · 메모리 · 주 스토리지의 남은 한도를 확인하고, `terraform/policies/limits.json`의 budget(작성자 계정 기준 16 vCPU · 32GiB)을 본인 남은 한도로 고친다.
+- 자원 한도: 기본 구성은 VM 7대, 10 vCPU · 20GiB, 루트 디스크 7 × 20GiB = 140GiB, 공인 IP 2개(Terraform이 만드는 LB · 관리용, VPC 기본 Source NAT 주소는 별도)다. apply 전에 콘솔 대시보드에서 VM · vCPU · 메모리 · 주 스토리지의 남은 한도를 확인하고, `terraform/policies/limits.json`의 budget(작성자 계정 기준 16 vCPU · 32GiB)을 본인 남은 한도로 고친다.
 - 준비 대기와 재실행: apply 뒤 cloud-init이 최대 약 10분 걸린다. `config/deploy.sh all`의 대기 단계(`wait`)는 VM마다 한 번만 확인하므로, 실패하면 몇 분 뒤 다시 실행한다. `all`은 다시 실행해도 안전하다(비밀번호를 새로 만들지 않음). 실측: apply 약 4.5분 + cloud-init 약 2.5분 + deploy 약 1분.
 - 접속 범위: LB "공인" 주소는 학교 VPN 안쪽 주소이고 `admin_cidr`와 VPC 안에서만 열린다. 확인하는 사람도 VPN을 써야 한다.
 - 관리자 페이지 `/admin` 비밀번호는 `config/.generated/secrets.env`의 `ADMIN_PASSWORD`다.
@@ -114,4 +114,4 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 
 ## 공개 저장소
 
-<https://github.com/DeVentory/laundry-infra-final> — LMS 제출본과 같은 내용. 공개용으로 커밋 이력을 하나로 합치고, 문서 · 증거의 내부 IP와 학번을 가렸다(`scripts/make_public_export.py`). Terraform 코드는 동작에 필요한 값을 그대로 둔다.
+<https://github.com/DeVentory/laundry-infra-final> — LMS 제출본과 같은 내용. 작업 저장소의 커밋 이력은 올리지 않고 가린 사본을 새 저장소에 올렸으며(이후 갱신은 커밋으로 쌓음), 문서 · 증거의 내부 IP와 학번을 가렸다(`scripts/make_public_export.py`). Terraform 코드는 동작에 필요한 값을 그대로 둔다.

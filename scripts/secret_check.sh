@@ -23,6 +23,7 @@ if [[ -n ${1:-} ]]; then
   echo "  이력: $(cd $P && gitleaks git --no-banner --redact . 2>&1 | clean | tr '\n' ' ')"
   echo "  파일: $(gitleaks dir --no-banner --redact $P 2>&1 | clean | tr '\n' ' ')"
   echo "  남은 내부 IP(terraform 코드 제외): $(grep -rIlE '(10\.[0-9]+\.[0-9]+\.[1-9][0-9]*|192\.168\.[0-9]+\.[1-9][0-9]*)' --exclude-dir=terraform --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일"
-  echo "  학번(텍스트): $(grep -rIl <학번> --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일 · PDF 글자: $(for f in $(find $P -name '*.pdf'); do pdftotext $f - | grep -c <학번>; done | paste -sd+ - | bc)건"
+  SID="<학번>"   # 공개용 사본 만들 때 가림 처리에 걸리지 않도록 나눠 적음
+  echo "  학번(텍스트): $(grep -rIl "$SID" --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일 · PDF 글자: $(for f in $(find $P -name '*.pdf'); do pdftotext $f - | grep -c "$SID"; done | paste -sd+ - | bc)건"
   echo "  로컬 경로: $(grep -rIlE "$HOME|/private/tmp/"'clau''de-' --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일 · 커밋 작성자: $(cd $P && git log --format='%ae' | sort -u | tr '\n' ' ')"
 fi
