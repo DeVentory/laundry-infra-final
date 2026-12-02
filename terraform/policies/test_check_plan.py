@@ -17,11 +17,20 @@ GOOD = {'resource_changes': [
     rc('cloudstack_vpc.main', 'cloudstack_vpc', {'vpc_offering': 'Redundant VPC offering'}),
     rc('cloudstack_network_acl_rule.tier["web"]', 'cloudstack_network_acl_rule', {'rule': [
         {'traffic_type': 'ingress', 'cidr_list': ['10.0.0.10/32', '192.168.0.0/16'], 'ports': ['80'], 'protocol': 'tcp'},
-        {'traffic_type': 'egress', 'cidr_list': ['0.0.0.0/0'], 'ports': ['123'], 'protocol': 'udp'}]}),
+        {'traffic_type': 'egress', 'cidr_list': ['0.0.0.0/0'], 'ports': ['123'], 'protocol': 'udp'},
+        {'traffic_type': 'egress', 'cidr_list': ['10.0.10.55/32'], 'ports': ['80'], 'protocol': 'tcp'}]}),
     vm('web-1'), vm('web-2'), vm('db-1', 'Medium'), vm('db-2', 'Medium'),
     rc('cloudstack_network_acl.tier["web"]', 'cloudstack_network_acl', {}),
     rc('cloudstack_network_acl_rule.egress_deny["web"]', 'cloudstack_network_acl_rule', {'rule': [
-        {'traffic_type': 'egress', 'action': 'deny', 'cidr_list': ['0.0.0.0/0'], 'protocol': 'all'}]})]}
+        {'traffic_type': 'egress', 'action': 'deny', 'cidr_list': ['0.0.0.0/0'], 'protocol': 'all'}]}),
+    rc('cloudstack_ipaddress.lb', 'cloudstack_ipaddress', {'ip_address': '10.0.0.200'})]}
+
+def add_egress(p, cidr, proto='tcp', ports=('443',)):
+    r = {'traffic_type': 'egress', 'ports': list(ports), 'protocol': proto}
+    if cidr is not None:
+        r['cidr_list'] = [cidr]
+    p['resource_changes'][1]['change']['after']['rule'].append(r)
+    return p
 
 def status(plan, prefix):
     return [s for n, s, _ in cp.check(plan, L) if n.startswith(prefix)][0]
@@ -71,6 +80,33 @@ class PolicyTest(unittest.TestCase):
     def test_missing_egress_deny_fails(self):
         p = copy.deepcopy(GOOD); p['resource_changes'] = [r for r in p['resource_changes'] if 'egress_deny' not in r['address']]
         self.assertEqual(status(p, 'P8'), 'FAIL')
+
+    # 12/02 보강분(Gemini 독립 검토 지적): 우회 · 오탐 사례
+    def test_ingress_deny_any_passes(self):
+        p = copy.deepcopy(GOOD); p['resource_changes'][1]['change']['after']['rule'].append(
+            {'traffic_type': 'ingress', 'action': 'deny', 'cidr_list': ['0.0.0.0/0'], 'protocol': 'all'})
+        self.assertEqual(status(p, 'P1'), 'PASS')
+
+    def test_egress_split_any_fails(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '0.0.0.0/1'), 'P2'), 'FAIL')
+
+    def test_egress_public_host_fails(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '1.1.1.1/32'), 'P2'), 'FAIL')
+
+    def test_egress_lb_host_passes(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('80',)), 'P2'), 'PASS')
+
+    def test_egress_lb_host_other_port_fails(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('22',)), 'P2'), 'FAIL')
+
+    def test_egress_unknown_target_warns(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), None, ports=('80',)), 'P2'), 'WARN')
+
+    def test_db_rename_replace_fails(self):
+        p = copy.deepcopy(GOOD); ch = p['resource_changes'][4]['change']
+        ch['actions'] = ['delete', 'create']; ch['after'] = dict(ch['before'], name='renamed-1')
+        os.environ.pop('ALLOW_DESTROY', None)
+        self.assertEqual(status(p, 'P7 '), 'FAIL')
 
 if __name__ == '__main__':
     unittest.main()

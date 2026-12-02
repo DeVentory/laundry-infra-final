@@ -23,7 +23,13 @@ if [[ -n ${1:-} ]]; then
   echo "  이력: $(cd $P && gitleaks git --no-banner --redact . 2>&1 | clean | tr '\n' ' ')"
   echo "  파일: $(gitleaks dir --no-banner --redact $P 2>&1 | clean | tr '\n' ' ')"
   echo "  남은 내부 IP(terraform 코드 제외): $(grep -rIlE '(10\.[0-9]+\.[0-9]+\.[1-9][0-9]*|192\.168\.[0-9]+\.[1-9][0-9]*)' --exclude-dir=terraform --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일"
-  SID="<학번>"   # 공개용 사본 만들 때 가림 처리에 걸리지 않도록 나눠 적음
-  echo "  학번(텍스트): $(grep -rIl "$SID" --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일 · PDF 글자: $(for f in $(find $P -name '*.pdf'); do pdftotext $f - | grep -c "$SID"; done | paste -sd+ - | bc)건"
+  # 학번은 코드에 적지 않고 MASK_SID 환경 변수로 받는다. 붙어 있는 형태와 숫자 사이에 다른 글자가 낀 나뉜 형태를 모두 찾고, 공개 저장소의 모든 커밋도 본다(12/02 사고 뒤 보강)
+  SID=${MASK_SID:-}
+  if [[ $SID =~ '^[0-9]{8}$' ]]; then
+    SP="${SID[1,4]}[^0-9]{0,8}${SID[5,8]}"
+    echo "  학번(텍스트, 나뉜 형태 포함): $(grep -rIlE "$SP" --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일 · PDF 글자: $(for f in $(find $P -name '*.pdf'); do pdftotext $f - | grep -cE "$SP"; done | paste -sd+ - | bc)건 · 이력(모든 커밋): $(cd $P && for c in $(git rev-list --all); do git grep -IlE "$SP" $c -- . ; done | wc -l | tr -d ' ')건"
+  else
+    echo "  학번: MASK_SID 환경 변수가 없어 건너뜀"
+  fi
   echo "  로컬 경로: $(grep -rIlE "$HOME|/private/tmp/"'clau''de-' --exclude-dir=.git $P | wc -l | tr -d ' ')개 파일 · 커밋 작성자: $(cd $P && git log --format='%ae' | sort -u | tr '\n' ' ')"
 fi

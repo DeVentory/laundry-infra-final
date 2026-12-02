@@ -8,6 +8,10 @@
     "XLarge": { "vcpu": 8, "memory_gib": 16 }
   },
   "min_web": 2,
-  "egress_any_allowed": [{ "protocol": "udp", "ports": ["123"] }],
+  "egress_external_allowed": [
+    { "cidr": "0.0.0.0/0", "protocol": "udp", "ports": ["123"] },
+    { "cidr": "10.0.10.55/32", "protocol": "tcp", "ports": ["80"] }
+  ],
+  "egress_lb_allowed": { "protocol": "tcp", "ports": ["80"] },
   "protected_name_prefixes": ["db-"]
 }

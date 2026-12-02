@@ -1,0 +1,30 @@
+# 정책 단위 시험 2026-12-02 16:54:08 · 12/02 P1 · P2 · P7 보강(Gemini 독립 검토 지적 #10)
+## 보강 전 정책 코드(커밋 a57180c)에 새 시험 17개
+FAIL: test_db_rename_replace_fails
+FAIL: test_egress_lb_host_other_port_fails
+FAIL: test_egress_public_host_fails
+FAIL: test_egress_split_any_fails
+FAIL: test_egress_unknown_target_warns
+FAIL: test_ingress_deny_any_passes
+Ran 17 tests in 0.002s
+FAILED (failures=6)
+## 보강 뒤
+test_db_rename_replace_fails ... ok
+test_db_replace_fails_without_allow ... ok
+test_egress_any_https_fails ... ok
+test_egress_lb_host_other_port_fails ... ok
+test_egress_lb_host_passes ... ok
+test_egress_public_host_fails ... ok
+test_egress_split_any_fails ... ok
+test_egress_unknown_target_warns ... ok
+test_external_non_32_fails ... ok
+test_good_plan_passes ... ok
+test_ingress_deny_any_passes ... ok
+test_missing_egress_deny_fails ... ok
+test_missing_expunge_fails ... ok
+test_non_redundant_vpc_fails ... ok
+test_open_ingress_fails ... ok
+test_over_budget_fails ... ok
+test_single_web_fails ... ok
+Ran 17 tests in 0.001s
+OK

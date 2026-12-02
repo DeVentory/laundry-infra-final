@@ -2,9 +2,16 @@
 """공개 저장소용 사본 만들기: HEAD를 내보내고 문서 · 증거의 내부 IP와 학번을 가린다(이름은 둔다).
 - IP: 10.x.x.x → 10.0.x.x 형식, 192.168.a.b → 192.168.a.x (CIDR '/..'는 그대로), Terraform 코드(terraform/)의 IP는 동작에 필요해 그대로.
 - 학번: 모든 텍스트 파일에서 <학번>으로, 캡처 PNG(VM 이름 범례)는 범례를 다시 그린다.
-사용법: python3 scripts/make_public_export.py <출력 폴더>   (출력 폴더는 비어 있어야 함)"""
-import io, re, subprocess, sys, tarfile, pathlib, collections
-SID = '<학번>'   # 사본 안에서 이 줄 자체가 가려져 깨지지 않도록 나눠 적음
+사용법: MASK_SID=<가릴 학번 8자리> python3 scripts/make_public_export.py <출력 폴더>   (출력 폴더는 비어 있어야 함)
+- 학번은 코드에 적지 않고 환경 변수로만 받는다(12/02: 나눠 적은 문자열이 공개 사본에 그대로 남은 사고 뒤 바꿈).
+  숫자 사이에 따옴표 · 공백 같은 글자가 끼어 나뉜 형태도 함께 가린다."""
+import io, os, re, subprocess, sys, tarfile, pathlib, collections
+SID = os.environ.get('MASK_SID', '')
+if not re.fullmatch(r'\d{8}', SID):
+    sys.exit('MASK_SID 환경 변수에 가릴 학번(숫자 8자리)을 넣어 실행하세요')
+SID_RE = re.compile(re.escape(SID[:4]) + r'\D{0,8}' + re.escape(SID[4:]))   # 붙어 있거나 나뉘어 적힌 학번
+TMP_RE = re.compile(r'/private/tmp/' r'claude-[^\s"\']+')   # 두 조각으로 적어 이 줄 자체가 가림 처리에 걸리지 않게 함
+HOME = os.path.expanduser('~')
 root = pathlib.Path(__file__).resolve().parents[1]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
 tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)
@@ -22,8 +29,8 @@ for f in out.rglob('*'):
         n, k = ip.subn(mask_ip, n); st['IP'] += k
         # /32는 호스트 주소라 가린다(대역 표기 /24 · /16은 설계 정보라 둔다)
         n, k = re.subn(r'(?<![\d.])(10|192)\.(\d{1,3})\.\d{1,3}\.\d{1,3}/32', lambda m: (f'192.168.x.x/32' if m.group(1) == '192' else '10.0.x.x/32'), n); st['IP/32'] += k
-    k = n.count(SID); n = n.replace(SID, '<학번>'); st['학번'] += k
-    n2 = re.sub(r'<임시 경로>"\']+', '<임시 경로>', n); n2 = n2.replace('~', '~')
+    n, k = SID_RE.subn('<학번>', n); st['학번'] += k
+    n2 = TMP_RE.sub('<임시 경로>', n); n2 = n2.replace(HOME, '~')
     if n2 != n: st['경로'] += 1; n = n2
     if n != t: f.write_text(n, encoding='utf-8')
 # 캡처: VM 이름 범례(호스트 이름에 학번)를 다시 그림
@@ -57,7 +64,7 @@ for f in out.rglob('*'):
 print(dict(st))
 print('가림 처리 못 한 바이너리:', skipped)
 pdf_left = [str(f.relative_to(out)) for f in out.rglob('*.pdf')
-            if SID in subprocess.run(['pdftotext', str(f), '-'], capture_output=True, text=True).stdout]
+            if SID_RE.search(subprocess.run(['pdftotext', str(f), '-'], capture_output=True, text=True).stdout)]
 print('PDF 텍스트에 학번 남음:', pdf_left)
-left = [str(f.relative_to(out)) for f in out.rglob('*') if f.is_file() and f.suffix != '.png' and SID in f.read_text(encoding='utf-8', errors='ignore')]
+left = [str(f.relative_to(out)) for f in out.rglob('*') if f.is_file() and f.suffix != '.png' and SID_RE.search(f.read_text(encoding='utf-8', errors='ignore'))]
 print('학번 남은 파일:', left)

@@ -44,8 +44,8 @@ flowchart LR
 
 | 항목 | 목표 | 측정값 |
 | --- | --- | --- |
-| 가용성(평상시 30분 1회, 초당 50건) | 월 99.5% | LB 감시 360/360, 요청 90,499건 서버 오류 0(30분 표본이라 월 목표 달성 증명은 아님) |
-| 조회 p95(평상시) | 200ms 이하 | 8.9ms |
+| 가용성(평상시 초당 50건 30분, 11/30 구성 · 최종 구성 각 1회) | 월 99.5% | LB 감시 360/360 · 360/360, 서버 오류 0(30분 표본이라 월 목표 달성 증명은 아님) |
+| 조회 p95(평상시) | 200ms 이하 | 8.9ms · 최종 구성 11.9ms |
 | DB 주 서버 네트워크 단절 시 쓰기 중단 | 30초 이내 | 약 15초 → 개선 후 4.4\~6.5초(3회, 최종 코드 6.5초), 응답받은 쓰기 손실 0건(비동기 손실 구간은 시험 못 함) |
 | 백업 복원 / RPO | — / 15분 | 복원 작업 약 4초(앱 전환 제외) / 최대 15분 |
 | 처리 한계 | — | web 1대 초당 1,600건(p95 26ms). LB 경유는 쉬었다 몰리면 무너지는 것으로 보임(추정) → 운영 기준 초당 약 400건(판단) |
@@ -67,7 +67,7 @@ cd .. && config/deploy.sh all                   # cloud-init 대기 → DB 복�
 git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 ```
 
-- 필요: macOS(zsh · BSD sed), Terraform ≥ 1.5(스크립트는 `~/.local/bin/terraform` 경로 사용), Node.js · npm, Python 3, openssl · curl(k6 내려받기에 인터넷 필요), 학교 VPN, gitleaks(`gitleaks git` 하위 명령이 있는 8.x). Docker는 필요 없다(tflint 컨테이너 실행 때만). Pillow · pdftotext · checkov · tflint는 제출 · 공개 · 정적 분석용이라 재현에는 필요 없다.
+- 필요: macOS(zsh · BSD sed), Terraform ≥ 1.5, Node.js · npm, Python 3, openssl · curl(k6 내려받기에 인터넷 필요), 학교 VPN, gitleaks(`gitleaks git` 하위 명령이 있는 8.x). Docker는 필요 없다(tflint 컨테이너 실행 때만). Pillow · pdftotext · checkov · tflint는 제출 · 공개 · 정적 분석용이라 재현에는 필요 없다.
 - `terraform.tfvars` 작성:
   - `admin_cidr`: Mac의 VPN 주소(10.8.0.x)가 아니라 **클라우드가 보는 출발지**를 /32로 넣는다. 이 학교 VPN에서는 `10.0.x.x/32`였다(콘솔 이벤트의 로그인 출발지로 확인). 틀리면 plan · apply는 통과하고 `deploy.sh`의 첫 SSH와 healthz가 시간 초과로 끝난다.
   - `name_prefix`: 영문 소문자 · 숫자 · 하이픈만(VM 이름 뒤에 붙음, 예: 학번 숫자).
@@ -114,4 +114,4 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 
 ## 공개 저장소
 
-<https://github.com/DeVentory/laundry-infra-final> — LMS 제출본과 같은 내용. 작업 저장소의 커밋 이력은 올리지 않고 가린 사본을 새 저장소에 올렸으며(이후 갱신은 커밋으로 쌓음), 문서 · 증거의 내부 IP와 학번을 가렸다(`scripts/make_public_export.py`). Terraform 코드는 동작에 필요한 값을 그대로 둔다.
+<https://github.com/DeVentory/laundry-infra-final> — LMS 제출본과 같은 내용. 작업 저장소의 커밋 이력은 올리지 않고 가린 사본을 새 저장소에 올렸으며(이후 갱신은 커밋으로 쌓음), 문서 · 증거의 내부 IP와 학번을 가렸다(`MASK_SID=<학번> python3 scripts/make_public_export.py <폴더>`). Terraform 코드는 동작에 필요한 값을 그대로 둔다. 12/02 점검 스크립트에 나눠 적은 학번이 남은 것을 발견해, 이력까지 가린 사본으로 저장소를 다시 만들었다(리포트 5.5절).

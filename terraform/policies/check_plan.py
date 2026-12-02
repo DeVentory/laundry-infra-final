@@ -39,22 +39,34 @@ def check(plan, L):
     # P1 들어오는 규칙에 0.0.0.0/0 금지, VPC 밖 출발지는 /32(관리자 한 곳)만
     bad = []
     for addr, r in acl_rules(plan):
-        if r.get('traffic_type') != 'ingress':
-            continue
+        if r.get('traffic_type') != 'ingress' or r.get('action', 'allow') == 'deny':
+            continue   # 거부 규칙은 넓을수록 안전하므로 검사하지 않는다(12/02 보강: 전에는 인바운드 거부 0.0.0.0/0도 FAIL)
         for c in r.get('cidr_list') or []:
             n = ipaddress.ip_network(c, strict=False)
             if n.prefixlen == 0 or (not n.subnet_of(vpc) and n.prefixlen != 32):
                 bad.append(f"{addr} {c} ports={r.get('ports')}")
     res.append(('P1 외부 인바운드는 /32만, 0.0.0.0/0 금지', 'FAIL' if bad else 'PASS', bad))
 
-    # P2 나가는 '허용' 규칙의 0.0.0.0/0은 허용 목록(NTP)만(거부 규칙은 제외)
-    bad = []
-    allowed = {(a['protocol'], tuple(a['ports'])) for a in L['egress_any_allowed']}
+    # P2 나가는 '허용' 규칙의 VPC 밖 목적지는 허용 목록(NTP · apt 미러 · LB 공인 주소 /32)만(거부 규칙은 제외).
+    # 12/02 보강: 전에는 '0.0.0.0/0' 글자와 정확히 같을 때만 봐서 0.0.0.0/1 · 임의 공인 /32 허용을 놓쳤다(Gemini 독립 검토 지적)
+    bad, warn = [], []
+    allowed = {(a['cidr'], a['protocol'], tuple(a['ports'])) for a in L['egress_external_allowed']}
+    lb_ips = {v.get('ip_address') for a, t, act, v in changes(plan) if t == 'cloudstack_ipaddress' and alive(act)}
+    lb_rule = (L['egress_lb_allowed']['protocol'], tuple(L['egress_lb_allowed']['ports']))
     for addr, r in acl_rules(plan):
-        if r.get('traffic_type') == 'egress' and r.get('action', 'allow') != 'deny' and '0.0.0.0/0' in (r.get('cidr_list') or []):
-            if (r.get('protocol'), tuple(r.get('ports') or [])) not in allowed:
-                bad.append(f"{addr} {r.get('protocol')} ports={r.get('ports')}")
-    res.append(('P2 0.0.0.0/0 이그레스는 NTP(udp 123)만', 'FAIL' if bad else 'PASS', bad))
+        if r.get('traffic_type') != 'egress' or r.get('action', 'allow') == 'deny':
+            continue
+        proto, ports = r.get('protocol'), tuple(r.get('ports') or [])
+        if r.get('cidr_list') is None:   # plan 시점에 값이 정해지지 않음(예: 새로 만들 LB 주소)
+            warn.append(f"{addr} {proto} ports={list(ports)} 목적지 미정(apply 뒤 결정)"); continue
+        for c in r['cidr_list']:
+            n = ipaddress.ip_network(c, strict=False)
+            if n.subnet_of(vpc) or (str(n), proto, ports) in allowed:
+                continue
+            if n.prefixlen == 32 and str(n.network_address) in lb_ips and (proto, ports) == lb_rule:
+                continue   # ops → LB 공인 주소(감시 · 부하 시험)
+            bad.append(f"{addr} {c} {proto} ports={list(ports)}")
+    res.append(('P2 VPC 밖 이그레스 허용은 NTP · 미러 · LB 주소만', 'FAIL' if bad else ('WARN' if warn else 'PASS'), bad + warn))
 
     # P3 VM은 삭제 시 완전 삭제(expunge = true). 11/30 import한 VM이 Destroyed로 남아 이름 충돌한 사고 재발 방지
     bad = [a for a, t, act, v in changes(plan) if t == 'cloudstack_instance' and alive(act) and v.get('expunge') is not True]
@@ -84,6 +96,7 @@ def check(plan, L):
     res.append((f"P6 web VM ≥ {L['min_web']}대 (계획 {len(webs)})", 'PASS' if ok else 'FAIL', [] if ok else webs))
 
     # P8 모든 ACL에 나가는 통신 전부 거부(deny 0.0.0.0/0 egress) 규칙이 있어야 한다(허용 목록 방식이 실제로 막히게)
+    # 한계: ACL과 규칙을 for_each 키(web · data · ops)로 짝짓는다. 새로 만드는 ACL의 id는 plan에서 정해지지 않아 acl_id로는 비교하지 못한다.
     acls = {a.split('[')[1].split(']')[0] if '[' in a else a for a, t, act, v in changes(plan) if t == 'cloudstack_network_acl' and alive(act)}
     denied = set()
     for a, t, act, v in changes(plan):
@@ -97,12 +110,15 @@ def check(plan, L):
     # P7 삭제 · 교체 감시: DB VM · VPC 삭제는 ALLOW_DESTROY=1 없이 금지, 나머지 삭제는 경고
     deny, warn = [], []
     allow = os.environ.get('ALLOW_DESTROY') == '1'
-    for a, t, act, v in changes(plan):
-        if 'delete' not in act:
+    for rc in plan.get('resource_changes', []):
+        if rc.get('mode') != 'managed' or 'delete' not in rc['change']['actions']:
             continue
+        a, t, act = rc['address'], rc['type'], rc['change']['actions']
         kind = '교체' if 'create' in act else '삭제'
+        # 변경 전 · 후 이름을 모두 본다(12/02 보강: 전에는 변경 후 이름만 봐서 db-* 이름을 바꾸는 교체를 놓쳤다)
+        names = [str((rc['change'].get(k) or {}).get('name', '')) for k in ('before', 'after')]
         protected = t == 'cloudstack_vpc' or (t == 'cloudstack_instance' and
-                    any(str(v.get('name', '')).startswith(p) for p in L['protected_name_prefixes']))
+                    any(n.startswith(p) for n in names for p in L['protected_name_prefixes']))
         (deny if protected and not allow else warn).append(f"{kind}: {a}")
     res.append(('P7 DB VM · VPC 삭제/교체 금지(ALLOW_DESTROY=1일 때만)', 'FAIL' if deny else 'PASS', deny))
     if warn:
