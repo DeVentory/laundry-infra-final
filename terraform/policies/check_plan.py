@@ -37,22 +37,27 @@ def check(plan, L):
     vpc = ipaddress.ip_network(L['vpc_cidr'])
 
     # P1 들어오는 규칙에 0.0.0.0/0 금지, VPC 밖 출발지는 /32(관리자 한 곳)만
-    bad = []
+    bad, warn = [], []
     for addr, r in acl_rules(plan):
         if r.get('traffic_type') != 'ingress' or r.get('action', 'allow') == 'deny':
             continue   # 거부 규칙은 넓을수록 안전하므로 검사하지 않는다(12/02 보강: 전에는 인바운드 거부 0.0.0.0/0도 FAIL)
-        for c in r.get('cidr_list') or []:
+        if r.get('cidr_list') is None:   # 12/02 2차 보강: 출발지가 plan 시점에 미정이면 전에는 말없이 통과했다
+            warn.append(f"{addr} ports={r.get('ports')} 출발지 미정(apply 뒤 결정)"); continue
+        for c in r['cidr_list']:
             n = ipaddress.ip_network(c, strict=False)
             if n.prefixlen == 0 or (not n.subnet_of(vpc) and n.prefixlen != 32):
                 bad.append(f"{addr} {c} ports={r.get('ports')}")
-    res.append(('P1 외부 인바운드는 /32만, 0.0.0.0/0 금지', 'FAIL' if bad else 'PASS', bad))
+    res.append(('P1 외부 인바운드는 /32만, 0.0.0.0/0 금지', 'FAIL' if bad else ('WARN' if warn else 'PASS'), bad + warn))
 
     # P2 나가는 '허용' 규칙의 VPC 밖 목적지는 허용 목록(NTP · apt 미러 · LB 공인 주소 /32)만(거부 규칙은 제외).
     # 12/02 보강: 전에는 '0.0.0.0/0' 글자와 정확히 같을 때만 봐서 0.0.0.0/1 · 임의 공인 /32 허용을 놓쳤다(Gemini 독립 검토 지적)
     bad, warn = [], []
     allowed = {(a['cidr'], a['protocol'], tuple(a['ports'])) for a in L['egress_external_allowed']}
-    lb_ips = {v.get('ip_address') for a, t, act, v in changes(plan) if t == 'cloudstack_ipaddress' and alive(act)}
-    lb_rule = (L['egress_lb_allowed']['protocol'], tuple(L['egress_lb_allowed']['ports']))
+    # 12/02 2차 보강(2차 독립 검토 지적): 전에는 모든 공인 주소(SSH용 포함)를 LB로 보고 어느 계층에서든 허용했다
+    lb = L['egress_lb_allowed']
+    lb_ips = {v.get('ip_address') for a, t, act, v in changes(plan) if a == lb['address'] and alive(act)}
+    lb_rule = (lb['protocol'], tuple(lb['ports']))
+    lb_rule_addrs = {f'cloudstack_network_acl_rule.tier["{t}"]' for t in lb['tiers']}
     for addr, r in acl_rules(plan):
         if r.get('traffic_type') != 'egress' or r.get('action', 'allow') == 'deny':
             continue
@@ -63,8 +68,8 @@ def check(plan, L):
             n = ipaddress.ip_network(c, strict=False)
             if n.subnet_of(vpc) or (str(n), proto, ports) in allowed:
                 continue
-            if n.prefixlen == 32 and str(n.network_address) in lb_ips and (proto, ports) == lb_rule:
-                continue   # ops → LB 공인 주소(감시 · 부하 시험)
+            if n.prefixlen == 32 and str(n.network_address) in lb_ips and (proto, ports) == lb_rule and addr in lb_rule_addrs:
+                continue   # ops → LB 공인 주소(감시 · 부하 시험)만
             bad.append(f"{addr} {c} {proto} ports={list(ports)}")
     res.append(('P2 VPC 밖 이그레스 허용은 NTP · 미러 · LB 주소만', 'FAIL' if bad else ('WARN' if warn else 'PASS'), bad + warn))
 

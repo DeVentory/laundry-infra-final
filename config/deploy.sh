@@ -118,9 +118,17 @@ web() {
 }
 
 ops() {
-  local nodes pgs webs pn sn
+  local nodes pgs webs pn sn rs
   pn=${DB_PRIMARY_NAME:-}; [[ -n $pn ]] || pn=$(detect_primary) || return 1
   [[ $pn == db-1 ]] && sn=db-2 || sn=db-1
+  # 12/02 2차 검토 반영: 페일오버 직후(이전 주 서버가 펜싱된 채)에 이 단계만 먼저 돌리면 펜싱 서버가 대기로 기록되고
+  # FENCE가 지워져, 다음 장애 때 감시가 읽기 전용 서버를 주 서버로 넘겨받는다(두 DB 모두 쓰기 불가). 실제 대기일 때만 진행한다.
+  rs=$(db_role $sn)
+  if [[ $rs != standby && -z ${DB_STANDBY:-} && ${RESET_FAILOVER_STATE:-auto} != no ]]; then
+    echo "중단: 대기로 지정할 $sn 이 대기 서버가 아님(${rs:-응답 없음}) → 페일오버 뒤라면 config/deploy.sh db 를 먼저 실행." \
+         "감시 상태를 그대로 두고 설정만 다시 적용하려면 RESET_FAILOVER_STATE=no" >&2
+    return 1
+  fi
   nodes=$(python3 -c "import json;print(', '.join(f\"'{ip}:9100'\" for ip in json.load(open('$GEN/private_ips.json')).values()))")
   pgs="'$(ip_of db-1):9187', '$(ip_of db-2):9187'"
   webs="'http://$(ip_of web-1)/healthz', 'http://$(ip_of web-2)/healthz'"

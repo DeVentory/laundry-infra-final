@@ -6,7 +6,7 @@
 
 - VPC 1개(Redundant VPC, 가상 라우터 이중화 설정) · 계층 3개(web / data / ops) · 계층별 ACL(인바운드 최소 허용, 이그레스 전체 거부 + 미러 · NTP만, ops 계층만 LB 주소 TCP 80 추가)
 - web 2대(nginx + Node.js) ← 가상 라우터 LB, PostgreSQL 16 주 · 대기(비동기 복제, 자동 승격 + 펜싱), Valkey 캐시
-- ops-1: 배스천, Prometheus + blackbox, 15분 백업, 페일오버 감시 / loadgen-1: k6
+- ops-1: 배스천, Prometheus + blackbox · Alertmanager, 15분 백업, 페일오버 감시 / loadgen-1: k6
 
 ### 구성도
 
@@ -24,7 +24,7 @@ flowchart LR
       c1["cache-1 Small<br/>Valkey 7.2"]
     end
     subgraph ops["ops 계층 192.168.30.0/24 · ACL"]
-      o1["ops-1 Small<br/>배스천 · Prometheus · 백업 · 페일오버 감시"]
+      o1["ops-1 Small<br/>배스천 · Prometheus · Alertmanager<br/>백업 · 페일오버 감시"]
       lg["loadgen-1 Medium<br/>k6"]
     end
   end
@@ -92,7 +92,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 | `FORCE_REBUILD=yes` | `deploy.sh db` | 데이터가 있는 서버를 대기로 다시 만드는 것을 허용(기본은 멈춤) |
 | `RESET_FAILOVER_STATE=yes\|auto\|no` | `deploy.sh ops` | 감시 상태 파일(주 · 대기)을 다시 씀. 기본 auto = 실제 판정과 다를 때만 |
 
-페일오버 뒤에는 `config/deploy.sh db`(이전 주 서버가 펜싱돼 있으면 자동 판별해 새 주 서버의 대기로 다시 만듦) → `config/deploy.sh ops`(감시 상태 자동 갱신) 순서로 실행한다. DB 한 대가 응답하지 않으면 판별이 멈추므로 상태를 확인한 뒤 `DB_PRIMARY_NAME`을 지정한다.
+페일오버 뒤에는 `config/deploy.sh db`(이전 주 서버가 펜싱돼 있으면 자동 판별해 새 주 서버의 대기로 다시 만듦) → `config/deploy.sh ops`(감시 상태 자동 갱신) 순서로 실행한다. DB 한 대가 응답하지 않으면 판별이 멈추므로 상태를 확인한 뒤 `DB_PRIMARY_NAME`을 지정한다. `deploy.sh ops`는 대기로 지정할 서버가 실제 대기(복구 중)가 아니면 멈춘다(12/02 추가: 순서를 바꿔 `ops`를 먼저 돌리면 다음 장애 때 두 DB가 모두 읽기 전용이 되는 경로를 막음). 감시 상태를 그대로 두고 설정만 다시 적용하려면 `RESET_FAILOVER_STATE=no`.
 
 - 부하 시험: `tests/load/ramp.js`(k6). 예: `ssh -F config/.generated/ssh_config loadgen-1 'cd ~/load && k6 run -e BASE=http://<LB> -e STAGES=50 -e STEP=60s ramp.js'`
 
@@ -105,6 +105,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 ├─ app/               애플리케이션(Node.js)
 ├─ config/            VM 설정 코드(deploy.sh, roles/), 비밀번호 교체 스크립트
 ├─ tests/load/        k6 부하 시나리오
+├─ tests/failover/    펜싱 경로 모의 시험(클라우드 접속 없음)
 ├─ scenarios/         S1 · S4 재현 · 분석 스크립트
 ├─ scripts/           정책 검사 실행, CloudStack 조회
 ├─ evidence/          측정 원본 · 로그

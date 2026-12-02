@@ -1,0 +1,10 @@
+# 정책 단위 시험 2026-12-02 22:31:56 · 12/02 2차 보강: P2 LB 예외를 lb 주소 · ops 계층으로 한정, P1 출발지 미정 WARN(2차 독립 검토 F02)
+## 보강 전 정책 코드(커밋 d7e7e54)에 새 시험 20개
+FAIL: test_egress_lb_from_web_fails (test_check_plan.PolicyTest.test_egress_lb_from_web_fails)
+FAIL: test_egress_ssh_ip_fails (test_check_plan.PolicyTest.test_egress_ssh_ip_fails)
+FAIL: test_ingress_unknown_source_warns (test_check_plan.PolicyTest.test_ingress_unknown_source_warns)
+Ran 20 tests in 0.002s
+FAILED (failures=3)
+## 보강 뒤
+Ran 20 tests in 0.002s
+OK

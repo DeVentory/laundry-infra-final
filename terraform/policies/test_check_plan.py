@@ -23,13 +23,17 @@ GOOD = {'resource_changes': [
     rc('cloudstack_network_acl.tier["web"]', 'cloudstack_network_acl', {}),
     rc('cloudstack_network_acl_rule.egress_deny["web"]', 'cloudstack_network_acl_rule', {'rule': [
         {'traffic_type': 'egress', 'action': 'deny', 'cidr_list': ['0.0.0.0/0'], 'protocol': 'all'}]}),
-    rc('cloudstack_ipaddress.lb', 'cloudstack_ipaddress', {'ip_address': '10.0.0.200'})]}
+    rc('cloudstack_ipaddress.lb', 'cloudstack_ipaddress', {'ip_address': '10.0.0.200'}),
+    rc('cloudstack_ipaddress.ssh', 'cloudstack_ipaddress', {'ip_address': '10.0.0.201'}),
+    rc('cloudstack_network_acl_rule.tier["ops"]', 'cloudstack_network_acl_rule', {'rule': [
+        {'traffic_type': 'egress', 'cidr_list': ['10.0.0.200/32'], 'ports': ['80'], 'protocol': 'tcp'}]})]}
 
-def add_egress(p, cidr, proto='tcp', ports=('443',)):
+def add_egress(p, cidr, proto='tcp', ports=('443',), tier='web'):
     r = {'traffic_type': 'egress', 'ports': list(ports), 'protocol': proto}
     if cidr is not None:
         r['cidr_list'] = [cidr]
-    p['resource_changes'][1]['change']['after']['rule'].append(r)
+    rule = next(x for x in p['resource_changes'] if x['address'] == f'cloudstack_network_acl_rule.tier["{tier}"]')
+    rule['change']['after']['rule'].append(r)
     return p
 
 def status(plan, prefix):
@@ -94,10 +98,22 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '1.1.1.1/32'), 'P2'), 'FAIL')
 
     def test_egress_lb_host_passes(self):
-        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('80',)), 'P2'), 'PASS')
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('80',), tier='ops'), 'P2'), 'PASS')
 
     def test_egress_lb_host_other_port_fails(self):
-        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('22',)), 'P2'), 'FAIL')
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('22',), tier='ops'), 'P2'), 'FAIL')
+
+    # 12/02 2차 보강분(2차 독립 검토 지적)
+    def test_egress_lb_from_web_fails(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.200/32', ports=('80',), tier='web'), 'P2'), 'FAIL')
+
+    def test_egress_ssh_ip_fails(self):
+        self.assertEqual(status(add_egress(copy.deepcopy(GOOD), '10.0.0.201/32', ports=('80',), tier='ops'), 'P2'), 'FAIL')
+
+    def test_ingress_unknown_source_warns(self):
+        p = copy.deepcopy(GOOD); p['resource_changes'][1]['change']['after']['rule'].append(
+            {'traffic_type': 'ingress', 'ports': ['22'], 'protocol': 'tcp'})
+        self.assertEqual(status(p, 'P1'), 'WARN')
 
     def test_egress_unknown_target_warns(self):
         self.assertEqual(status(add_egress(copy.deepcopy(GOOD), None, ports=('80',)), 'P2'), 'WARN')

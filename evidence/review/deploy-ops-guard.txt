@@ -1,0 +1,10 @@
+# deploy.sh ops 안전장치 실제 환경 확인 2026-12-02 22:34:23 · 현재 db-1=primary, db-2=standby(읽기 질의로 확인)
+# 일부러 DB_PRIMARY_NAME=db-2(실제 대기)로 지정 → 대기로 지정될 db-1이 standby가 아니므로 ops-1에 아무것도 적용하지 않고 멈춰야 함
+$ DB_PRIMARY_NAME=db-2 config/deploy.sh ops
+중단: 대기로 지정할 db-1 이 대기 서버가 아님(primary) → 페일오버 뒤라면 config/deploy.sh db 를 먼저 실행. 감시 상태를 그대로 두고 설정만 다시 적용하려면 RESET_FAILOVER_STATE=no
+종료 코드 1
+# 확인: ops-1 감시 상태 파일(변경 시각 · 내용)
+2026-12-01 05:37:38.874321419 +0000
+PRIMARY=192.168.20.x
+STANDBY=192.168.20.x
+FENCE=
