@@ -1,0 +1,28 @@
+# 의존성 갱신 재배포 뒤 확인 2026-12-03 11:52:36 KST · LB=<LB> · 쓰기 없는 요청만(시험 데이터를 만들지 않음)
+## 1) 서버에 올라간 의존성 판(재배포 전 → 후)
+전 web-1: express 4.22.1, body-parser 1.20.5, qs 6.14.2, proxy-addr 2.0.7
+전 web-2: express 4.22.1, body-parser 1.20.5, qs 6.14.2, proxy-addr 2.0.7
+후 web-1: v18.19.1 express 4.22.3, body-parser 1.20.9, qs 6.16.2, proxy-addr 2.0.8
+후 web-2: v18.19.1 express 4.22.3, body-parser 1.20.9, qs 6.16.2, proxy-addr 2.0.8
+## 2) healthz
+web-1: {"status":"ok","web":"web-1-<학번>","db":"<IP>","cache":"up","switched":false}
+web-2: {"status":"ok","web":"web-2-<학번>","db":"<IP>","cache":"up","switched":false}
+LB: {"status":"ok","web":"web-1-<학번>","db":"<IP>","cache":"up","switched":false}
+## 3) 공개 조회 · 응답 헤더
+GET /api/reservations?date=2026-12-05 → HTTP/1.1 200 OK, 예약 0 건, name 필드 포함: False, X-Powered-By 헤더: 0개
+## 4) 입력 검증(저장 전에 거부되는 요청)
+배열 본문 POST /api/reservations → 400
+깨진 JSON POST /api/login → 400
+## 5) 압축 본문(Content-Encoding: gzip) 처리: body-parser 1.20.9
+gzip 본문(빈 호실) POST /api/login → 400, 응답 {"error":"호실과 이름을 입력해주세요"}(압축을 풀어 앱 검증까지 감)
+gzip 프레임 + 뒤따르는 바이트(GHSA-27r3-jxmh-p828 형태) → 400, 응답 Express 기본 오류 페이지 Bad Request(본문 해석 단계에서 거부)
+3초 뒤 web-1 앱 프로세스 시작 시각 · 재시작 횟수: Thu 2026-12-03 02:52:04 UTC 0 
+3초 뒤 web-2 앱 프로세스 시작 시각 · 재시작 횟수: Thu 2026-12-03 02:52:07 UTC 0 
+## 6) 배포 중 LB 조회(0.2초 간격, 두 번째 배포 11:52:02~11:52:11)
+요청       47건: 200 43건 502 4건 
+  11:52:04 502 0.023362
+  11:52:05 502 0.014445
+  11:52:07 502 0.016109
+  11:52:08 502 0.016209
+→ web 재시작 순간 그 web으로 간 요청이 502(가상 라우터 LB가 빼지 못함). S4 rolling 재시작과 같은 현상(REPORT 6장 S4, worklog 332줄).
+→ 두 web 모두 시작 시각이 재배포 시각 그대로이고 재시작 0회: 위 요청 뒤 프로세스가 죽지 않았다. 다만 옛 판(1.20.5)에서도 로컬 재현이 되지 않았으므로(`evidence/static/dependency-audit.txt`) 이것이 수정 효과의 증명은 아니다.

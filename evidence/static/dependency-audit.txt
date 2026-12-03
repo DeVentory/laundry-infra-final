@@ -1,0 +1,38 @@
+# 앱 의존성 알려진 취약점 점검 · 2026-12-03 KST · npm audit 11.9.0 · OSV-Scanner(ghcr.io/google/osv-scanner)
+# 계기: 12/03 도구 기반 품질 점검(evidence/static/qa-tools-1.txt). README 재현 절차의 (cd app && npm ci) 끝에 아래 경고가 출력됨을 확인.
+
+## 1) 수정 전: app/package-lock.json (커밋 a35a5b6)
+body-parser 1.20.5
+Severity: high
+body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement - https://github.com/advisories/GHSA-v422-hmwv-36x6
+body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body - https://github.com/advisories/GHSA-27r3-jxmh-p828
+proxy-addr  1.1.0 - 2.0.7
+Severity: critical
+proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet - https://github.com/advisories/GHSA-jqcg-44mw-7w3h
+qs  2.2.5 - 6.16.0
+Severity: moderate
+qs has a remotely triggerable DoS: qs.stringify crashes with TypeError on null/undefined entries in comma-format arrays when encodeValuesOnly is set - https://github.com/advisories/GHSA-q8mj-m7cp-5q26
+qs array-limit bypass via bracket-key comma parsing - https://github.com/advisories/GHSA-x5fp-wj9c-mxmx
+qs: Denial of Service via Attacker Controlled isBuffer - https://github.com/advisories/GHSA-4mjr-xmp4-gh2g
+qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS) - https://github.com/advisories/GHSA-6pq8-jhm2-2vcw
+3 vulnerabilities (1 moderate, 1 high, 1 critical)
+OSV-Scanner: 4개 패키지 11건(Critical 1, High 1, Medium 8, Low 1)
+잠금 파일 커밋 11/30, 수정판 출시 body-parser 1.20.9 = 10/22, proxy-addr 2.0.8 = 9/15 (npm view <패키지> time) → 커밋 시점에 이미 고칠 수 있었다.
+
+## 2) 이 앱에서 도달 가능한가
+- proxy-addr GHSA-jqcg-44mw-7w3h: Express 'trust proxy'에 IPv4-mapped IPv6 서브넷을 줄 때만 해당. app/에 app.set('trust proxy') 없음 → 도달 안 함.
+- qs GHSA-x5fp-wj9c-mxmx: parse에 comma: true 필요. Express 4 확장 파서는 qs.parse(str, { allowPrototypes: true })만 씀(node_modules/express/lib/utils.js:289) → 도달 안 함.
+- qs GHSA-4mjr · 6pq8 · q8mj: qs.stringify 경로. 앱은 qs를 직접 쓰지 않음 → 도달 안 함.
+- body-parser GHSA-v422-hmwv-36x6: limit에 잘못된 값을 줄 때만. 앱은 express.json() 기본값 → 도달 안 함.
+- body-parser GHSA-27r3-jxmh-p828(압축 본문 뒤 바이트로 프로세스 종료): app/server.js:82 express.json() 기본값(inflate 켜짐)이 권고문이 말하는 경로 → 해당.
+  로컬 재현 시도 8회(Node 24.14 · Node 18.20, gzip/deflate, 한 번에/0.5초 뒤 전송)에서는 프로세스가 죽지 않음 → 실제 종료는 확인 못함.
+
+## 3) 조치
+- (cd app && npm update) — package.json 범위(^) 안. 바뀐 판: express 4.22.1→4.22.3, body-parser 1.20.5→1.20.9, qs 6.14.2→6.16.2(마이너),
+  proxy-addr 2.0.7→2.0.8, encodeurl 2.0.0→2.0.3, es-object-atoms 1.1.1→1.1.2, hasown 2.0.3→2.0.4, object-inspect 1.13.4→1.14.0,
+  on-finished 2.4.1→2.4.2, side-channel 1.1.0→1.1.1, body-parser 안의 qs 6.15.1 제거(상위 qs 사용).
+- config/deploy.sh web으로 재배포(evidence/deploy/redeploy-web-deps.log), 확인 evidence/app/smoke-deps.txt.
+
+## 4) 수정 뒤
+npm audit: found 0 vulnerabilities
+OSV-Scanner: No issues found

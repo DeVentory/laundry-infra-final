@@ -1,0 +1,34 @@
+# 도구 기반 품질 점검 · 2026-12-03 KST · 대상: 커밋 a35a5b6을 git archive로 푼 사본(추적 파일 260개, tfvars · state · .generated 없음)
+# ops.sh 안의 내장 스크립트 · 설정(laundry-failover, laundry-backup, laundry-alert-log, 알림 규칙, alertmanager.yml)은 따로 꺼내 함께 검사.
+# 표의 "판정"은 검사 결과를 코드와 대조한 사람(Claude)의 분류다. 오탐 판단 근거는 아래 메모.
+
+| 분야 | 도구 · 판 | 결과 | 판정 |
+| --- | --- | --- | --- |
+| 의존성 알려진 취약점 | npm audit 11.9.0, OSV-Scanner | 3개 패키지(critical 1 · high 1 · moderate 1), OSV 11건 | 실제 지적 → 12/03 갱신 · 재배포(dependency-audit.txt) |
+| JS · Python 보안 정적 분석 | Semgrep 351규칙(javascript · nodejs · owasp-top-ten · python · secrets · terraform), --metrics=off | 5건 | 1건 문서화된 한계, 4건 오탐 |
+| Python 보안 | Bandit 1.9.4 | High 2 · Medium 4 · Low 20 | 오탐(운영자 스크립트, 입력이 자기 저장소 · 고정 URL) |
+| Python 린트 | Ruff 0.17.6 (E,F,B,S) | 229건(E501 133 · E702 42 · E401 12 · E701 11 · S603 9 · S607 6 등) | 형식 위주, 결함 아님(F401 · F541 · B007 각 1건 사소) |
+| bash | ShellCheck stable (-s bash: 역할 스크립트 4, bash 스크립트 2, 내장 스크립트 2) | error 0 · warning 5 · note 22 | 형식 · 오탐 |
+| zsh | zsh -n 5.9 (ShellCheck는 zsh 미지원) | 9개 모두 OK | 구문만 확인 |
+| IaC | checkov 3.4.11, trivy 0.76.2 config, tflint 0.66.0(컨테이너) | 실패 0 · 0 · 0 | CloudStack 전용 규칙이 없어 0건이 안전 보증은 아님 → 자체 정책 check_plan.py(시험 20개 OK) |
+| 모니터링 설정 | promtool, amtool(prom 공식 컨테이너) | 규칙 7개 SUCCESS, alertmanager SUCCESS | 통과 |
+| 시크릿 | trufflehog 3.100.1 filesystem(gitleaks와 다른 엔진) | 1,825청크 · 21.6MB, 0건 | 통과 |
+| 문서 링크 | lychee --offline | 8개 중 OK 7 · 제외 1 · 오류 0 | 통과 |
+| 문서 속 경로 | 스크립트(README · REPORT · ai-log · design · worklog의 경로 201개를 사본과 대조) | 없는 경로 6 | 모두 의도(State 백업 · tf.plan은 저장소 밖, 수업 저장소 경로, .json 생략 표기) |
+| 회귀 | terraform/policies/test_check_plan.py, tests/failover/fence_path_sim.sh | 20 OK, 출력이 evidence/review/fence-path-sim.txt와 같음 | 통과 |
+
+## 메모: Semgrep 5건
+- app/db.js:20 rejectUnauthorized: false → DB 인증서 검증 안 함. 코드 주석과 REPORT 5.1의 "전송 구간 암호화" 항목에 남은 일로 밝힘.
+- config/roles/web.sh:71 nginx $host → 앱이 Host 값을 쓰지 않음(req.hostname · headers.host 없음), default_server · server_name _ → 오탐.
+- config/deploy.sh:65 $host → 셸 변수(호스트 이름)를 nginx 규칙이 잘못 잡음 → 오탐.
+- scenarios/s1/analyze.py:19, scripts/make_public_export.py:51 subprocess → 운영자가 자기 CSV · 자기 경로로 실행 → 오탐.
+
+## 메모: Bandit High 2 · Medium 4
+- B202 tarfile.extractall(make_public_export.py:17, make_submission.py:31): 입력이 자기 저장소의 git archive. 실행은 Python 3.14(기본 data 필터).
+- B310 urlopen(prom_query.py, probe_local.py, cs_expunge.py): 코드에 고정된 http(s) 주소.
+- B608(analyze.py:18, 신뢰도 Low): 시험 실행 ID(자기 CSV)로 만든 조회문.
+
+## 하지 않은 것
+- hadolint(Dockerfile 없음), zizmor(GitHub Actions 없음).
+- 운영 중 시스템 대상 동적 점검(DAST): 클라우드에 공격 트래픽을 보내지 않음. 의존성 수정 뒤 확인은 evidence/app/smoke-deps.txt(쓰기 없는 요청만).
+- 이 도구들은 CWE · OWASP Top 10, 알려진 CVE, 셸 정확성, IaC 기본 설정을 본다. ISO/IEC 25010 · OWASP ASVS 적합성 증명은 아니다.

@@ -450,3 +450,12 @@
 - 하지 않은 것(사용자 결정): 감시 스크립트 · 알림 규칙 수정(S1 재측정 필요), 운영 스크립트 결함 수정, 최종 코드로 전체 재생성.
 - 제출 직전 점검(커밋 4b3ec75 기준): 로컬 이력 53커밋 유출 0, zip 260개 · 금지 이름 0 · NFC 0 · 유출 0, 공개 사본 9커밋 유출 0 · IP 0 · 학번(나뉜 형태 · 모든 커밋 포함) 0 · 경로 0(`evidence/secrets/`). 리포트 5.5 표 갱신. markdownlint 공식 컨테이너: 리포트 · README · ai-log · THIRD_PARTY 0건.
 - 문서 정정 뒤 다시 점검(커밋 74fd3b0 기준): 로컬 이력 55커밋 유출 0, zip 260개 · 유출 0, 공개 사본 10커밋 유출 0 · IP 0 · 학번 0 · 경로 0. 리포트 5.5 표 갱신.
+
+### 도구 기반 품질 점검 · 의존성 갱신 (12/03 KST 11:05\~12:30)
+- 사용자 요청: "품질 평가 전문가들이 활용하는 도구와 기준을 적용해 검증돌려". 대상은 제출 커밋 a35a5b6을 `git archive`로 푼 사본(비밀 파일 없음). 도구 13종 결과와 오탐 분류: `evidence/static/qa-tools-1.txt`.
+- 실질 지적 1건: 앱 의존성 알려진 취약점(npm audit 3개 패키지: proxy-addr critical · body-parser high · qs moderate, OSV 11건). README 재현 절차의 `npm ci`도 이 경고를 출력. 도달 가능성은 body-parser(압축 본문, `express.json()` 기본값)만 해당, 로컬 재현 8회는 실패(`evidence/static/dependency-audit.txt`). 그 밖: Semgrep 5건(1건 문서화된 DB 인증서 미검증, 4건 오탐), Bandit · Ruff · ShellCheck 오탐 · 형식, IaC · promtool · trufflehog · 링크 · 회귀 통과.
+- (사용자 결정 A안, 자리 비움 중 관련 작업 승인을 미리 줌) `cd app && npm update`(package.json 범위 안, 패키지 11개 판 변경, qs만 마이너) → audit 0 · OSV 0.
+- 재배포 `config/deploy.sh web` 11:51:35\~11:51:42(7초) 정상. 배포 중 LB 탐침 명령에 셸 글로브 오류(AI 실수, 사례 22)가 있어 같은 내용을 11:52:02\~11:52:11에 한 번 더 적용하며 0.2초 간격 조회 47건 기록: 200 43 · 502 4(web 재시작 순간, S4 rolling과 같은 현상). `evidence/deploy/redeploy-web-deps.log`.
+- 확인(`evidence/app/smoke-deps.txt`, 쓰기 없는 요청만): 두 web의 express 4.22.3 · body-parser 1.20.9 · qs 6.16.2 · proxy-addr 2.0.8(Node 18.19.1), healthz 정상, 조회 200 · 이름 없음 · X-Powered-By 없음, 잘못된 본문 400, gzip 본문은 앱 검증까지 도달, 압축 뒤 바이트 요청 400 뒤에도 두 앱 재시작 0회. 권한 · 화면 시험(`app-authz.sh` 등)은 시험 데이터를 만들고 앱 코드가 바뀌지 않아 다시 돌리지 않음.
+- 기존 부하 · 장애 측정은 갱신 전 판으로 한 것(리포트 5.1에 표기).
+- 갱신 뒤 다시 점검(커밋 3d07df1 기준): 로컬 이력 57커밋 유출 0, zip 264개 · 금지 이름 0 · NFC 0 · 유출 0, 공개 사본 11커밋 유출 0 · IP 0 · 학번(모든 커밋) 0 · 경로 0. 리포트 5.5 표 갱신.

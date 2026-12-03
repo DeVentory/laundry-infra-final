@@ -1,0 +1,17 @@
+# config/deploy.sh web (의존성 갱신 재배포) · 2026-12-03
+## 1차 11:51:35~11:51:42 KST (배포 중 탐침은 셸 글로브 오류로 무효)
+== web-1
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-1-<학번>","db":"<IP>","cache":"up","switched":false}
+== web-2
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-2-<학번>","db":"<IP>","cache":"up","switched":false}
+exit=0
+## 2차 11:52:02~11:52:11 KST (같은 내용 다시 적용, 배포 중 LB 탐침 기록용)
+== web-1
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-1-<학번>","db":"<IP>","cache":"up","switched":false}
+== web-2
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+{"status":"ok","web":"web-2-<학번>","db":"<IP>","cache":"up","switched":false}
+exit=0
