@@ -25,7 +25,7 @@ OSV-Scanner: 4개 패키지 11건(Critical 1, High 1, Medium 8, Low 1)
 - qs GHSA-4mjr · 6pq8 · q8mj: qs.stringify 경로. 앱은 qs를 직접 쓰지 않음 → 도달 안 함.
 - body-parser GHSA-v422-hmwv-36x6: limit에 잘못된 값을 줄 때만. 앱은 express.json() 기본값 → 도달 안 함.
 - body-parser GHSA-27r3-jxmh-p828(압축 본문 뒤 바이트로 프로세스 종료): app/server.js:82 express.json() 기본값(inflate 켜짐)이 권고문이 말하는 경로 → 해당.
-  로컬 재현 시도 8회(Node 24.14 · Node 18.20, gzip/deflate, 한 번에/0.5초 뒤 전송)에서는 프로세스가 죽지 않음 → 실제 종료는 확인 못함.
+  로컬 재현 시도 14회(Node 24.14에서 10회, Node 18.20에서 4회: gzip · deflate, 한 번에 · 0.5초 뒤 나눠 보내기, 뒤따르는 바이트 종류 변경)에서는 프로세스가 죽지 않음 → 실제 종료는 확인 못함.
 
 ## 3) 조치
 - (cd app && npm update) — package.json 범위(^) 안. 바뀐 판: express 4.22.1→4.22.3, body-parser 1.20.5→1.20.9, qs 6.14.2→6.16.2(마이너),

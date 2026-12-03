@@ -188,7 +188,7 @@
 | 2026-12-01 | 다관점 검토(관점별 에이전트 7개) 반영: 앱 권한 확인 · XSS 수정과 재배포, 리포트 과장 표현 · 빠진 데이터 정정 | 같은 공격 시험 전후 비교(`evidence/security/app-authz-*.txt`), 부하 원본 재계산 |
 | 2026-12-02 | Gemini 교차 검토 준비(공개 저장소 새 사본 · 안내서 텍스트 · 지시문), 지적 19건 원본 대조 · 분류, 학번 제거 · 저장소 재생성, 정책 P1 · P2 · P7 보강, 문서 정정, 최종 구성 30분 재측정 | Gemini 접근 기록(검토 폴더 안 읽기만, 명령 0), 새 저장소 모든 커밋 학번 0 · gitleaks 0 · 옛 커밋 조회 불가, 보강 전후 단위 시험, plan `No changes` · 정책 통과, k6 · blackbox 원본 |
 | 2026-12-02 | 두 번째 교차 검토 하네스(지침 · 채점표 · 수치 목록 · 인용 검증기 · 무결성 확인) 제작, 지적 24건 대조 · 재현, gemini-audit 사실 확인 실행, `deploy.sh ops` 안전장치, 정책 P1 · P2 보강, 문서 정정 | 검증기 자체 시험(틀린 결과 반려), 해시 · 접근 기록, 모의 시험(`evidence/review/fence-path-sim.txt`), 실제 환경 멈춤 확인(`deploy-ops-guard.txt`, 감시 상태 파일 변경 없음), 보강 전후 단위 시험, plan `No changes` · 정책 PASS 8 |
-| 2026-12-03 | 도구 기반 품질 점검(Semgrep · Bandit · Ruff · ShellCheck · npm audit · OSV-Scanner · checkov · trivy · tflint · promtool · amtool · trufflehog · lychee), 의존성 갱신 · web 재배포 · 제출물 재생성 | 도구 원본 출력 대조 · 오탐 분류, 로컬 재현 시도 8회, 서버 의존성 판 전후 · healthz · 쓰기 없는 요청 확인(`evidence/app/smoke-deps.txt`), 배포 중 LB 탐침 |
+| 2026-12-03 | 도구 기반 품질 점검(Semgrep · Bandit · Ruff · ShellCheck · npm audit · OSV-Scanner · checkov · trivy · tflint · promtool · amtool · trufflehog · lychee), 의존성 갱신 · web 재배포 · 제출물 재생성 | 도구 원본 출력 대조 · 오탐 분류, 로컬 재현 시도 14회, 서버 의존성 판 전후 · healthz · 쓰기 없는 요청 확인(`evidence/app/smoke-deps.txt`), 배포 중 LB 탐침 |
 
 ## AI가 틀렸던 사례 (22건, 시간순)
 
@@ -367,6 +367,6 @@
 ### 22. 앱 의존성 취약점을 점검하지 않음 (11/30\~12/03)
 
 - 발견: 내가 요청한 도구 기반 점검(12/03, npm audit · OSV-Scanner).
-- 상황: AI가 11/30 개인 프로젝트 앱의 잠금 파일을 그대로 커밋했고, 12/01 보안 감사 · 정적 분석 · 전문 도구 검토는 Terraform과 앱 코드만 보고 의존성의 알려진 취약점은 보지 않았다. README 재현 절차의 `npm ci`도 끝에 "3 vulnerabilities (1 moderate, 1 high, 1 critical)"를 출력하고 있었다.
-- 문제: body-parser 1.20.5(압축 본문 뒤 바이트로 프로세스 종료, GHSA-27r3-jxmh-p828)는 앱의 `express.json()` 기본값이 해당 경로다(로컬 재현 8회는 실패). proxy-addr · qs는 앱에서 도달하지 않음을 코드로 확인했다. 고친 판은 잠금 파일 커밋 전에 이미 나와 있었다.
+- 상황: AI가 11/30 커밋한 앱 잠금 파일의 의존성 판을 점검 없이 두었고, 12/01 보안 감사 · 정적 분석 · 전문 도구 검토는 Terraform과 앱 코드만 보고 의존성의 알려진 취약점은 보지 않았다. README 재현 절차의 `npm ci`도 끝에 "3 vulnerabilities (1 moderate, 1 high, 1 critical)"를 출력하고 있었다.
+- 문제: body-parser 1.20.5(압축 본문 뒤 바이트로 프로세스 종료, GHSA-27r3-jxmh-p828)는 앱의 `express.json()` 기본값이 해당 경로다(로컬 재현 14회(Node 24 · 18)는 모두 실패). proxy-addr · qs는 앱에서 도달하지 않음을 코드로 확인했다. 고친 판은 잠금 파일 커밋 전에 이미 나와 있었다.
 - 조치: `npm update`(package.json 범위 안)로 audit 0건, web 2대 재배포 뒤 서버의 판 · healthz · 쓰기 없는 요청 확인(`evidence/static/dependency-audit.txt`, `evidence/app/smoke-deps.txt`). 이 작업 중 AI가 배포 중 LB 탐침 명령을 잘못 써(셸 글로브 오류) 첫 배포의 탐침이 무효가 됐고, 같은 내용을 한 번 더 배포해 기록했다. 기존 부하 · 장애 측정은 옛 판으로 한 것이다.
