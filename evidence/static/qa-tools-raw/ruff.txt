@@ -1,0 +1,233 @@
+# ruff ruff 0.17.6 · 규칙 E,F,B,S
+emb/laundry-alert-log.py:2:65: E501 Line too long (106 > 88)
+emb/laundry-alert-log.py:3:1: E401 [*] Multiple imports on one line
+emb/laundry-alert-log.py:7:89: E501 Line too long (95 > 88)
+emb/laundry-alert-log.py:11:89: E501 Line too long (115 > 88)
+emb/laundry-alert-log.py:12:89: E501 Line too long (124 > 88)
+emb/laundry-alert-log.py:14:32: E702 Multiple statements on one line (semicolon)
+scenarios/s1/analyze.py:2:57: E501 Line too long (99 > 88)
+scenarios/s1/analyze.py:4:1: E401 [*] Multiple imports on one line
+scenarios/s1/analyze.py:5:32: E702 Multiple statements on one line (semicolon)
+scenarios/s1/analyze.py:6:23: E741 Ambiguous variable name: `l`
+scenarios/s1/analyze.py:8:40: E702 Multiple statements on one line (semicolon)
+scenarios/s1/analyze.py:9:83: E501 Line too long (108 > 88)
+scenarios/s1/analyze.py:13:11: E701 Multiple statements on one line (colon)
+scenarios/s1/analyze.py:15:74: E501 Line too long (122 > 88)
+scenarios/s1/analyze.py:17:89: E501 Line too long (108 > 88)
+scenarios/s1/analyze.py:18:8: S608 Possible SQL injection vector through string-based query construction
+scenarios/s1/analyze.py:18:89: E501 Line too long (107 > 88)
+scenarios/s1/analyze.py:19:15: S603 `subprocess` call: check for execution of untrusted input
+scenarios/s1/analyze.py:19:89: E501 Line too long (93 > 88)
+scenarios/s1/analyze.py:22:74: E501 Line too long (91 > 88)
+scenarios/s4/probe_local.py:2:65: E501 Line too long (111 > 88)
+scenarios/s4/probe_local.py:3:1: E401 [*] Multiple imports on one line
+scenarios/s4/probe_local.py:5:23: E702 Multiple statements on one line (semicolon)
+scenarios/s4/probe_local.py:5:48: E702 Multiple statements on one line (semicolon)
+scenarios/s4/probe_local.py:8:15: E702 Multiple statements on one line (semicolon)
+scenarios/s4/probe_local.py:10:89: E501 Line too long (121 > 88)
+scenarios/s4/probe_local.py:14:20: S310 Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.
+scenarios/s4/probe_local.py:19:64: E702 Multiple statements on one line (semicolon)
+scripts/build_report_html.py:2:76: E501 Line too long (125 > 88)
+scripts/build_report_html.py:3:1: E401 [*] Multiple imports on one line
+scripts/build_report_html.py:11:89: E501 Line too long (192 > 88)
+scripts/build_report_html.py:13:89: E501 Line too long (117 > 88)
+scripts/build_report_html.py:15:89: E501 Line too long (105 > 88)
+scripts/build_report_html.py:16:89: E501 Line too long (124 > 88)
+scripts/build_report_html.py:20:89: E501 Line too long (139 > 88)
+scripts/build_report_html.py:21:89: E501 Line too long (133 > 88)
+scripts/build_report_html.py:32:89: E501 Line too long (130 > 88)
+scripts/build_report_html.py:35:89: E501 Line too long (100 > 88)
+scripts/build_report_html.py:37:89: E501 Line too long (112 > 88)
+scripts/cs_expunge.py:3:62: E501 Line too long (92 > 88)
+scripts/cs_expunge.py:6:1: E401 [*] Multiple imports on one line
+scripts/cs_expunge.py:12:5: E731 Do not assign a `lambda` expression, use a `def`
+scripts/cs_expunge.py:17:89: E501 Line too long (98 > 88)
+scripts/cs_expunge.py:18:89: E501 Line too long (105 > 88)
+scripts/cs_expunge.py:21:14: S310 Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.
+scripts/cs_expunge.py:26:89: E501 Line too long (89 > 88)
+scripts/cs_expunge.py:46:89: E501 Line too long (102 > 88)
+scripts/cs_expunge.py:49:85: E501 Line too long (115 > 88)
+scripts/cs_query.py:3:86: E501 Line too long (93 > 88)
+scripts/cs_query.py:4:1: E401 [*] Multiple imports on one line
+scripts/cs_query.py:7:20: E702 Multiple statements on one line (semicolon)
+scripts/cs_query.py:9:31: E702 Multiple statements on one line (semicolon)
+scripts/cs_query.py:9:62: E702 Multiple statements on one line (semicolon)
+scripts/cs_query.py:9:89: E501 Line too long (91 > 88)
+scripts/cs_query.py:11:1: S101 Use of `assert` detected
+scripts/cs_query.py:16:9: B007 Loop control variable `key` not used within loop body
+scripts/make_public_export.py:2:57: E501 Line too long (97 > 88)
+scripts/make_public_export.py:3:83: E501 Line too long (136 > 88)
+scripts/make_public_export.py:5:76: E501 Line too long (115 > 88)
+scripts/make_public_export.py:6:56: E501 Line too long (111 > 88)
+scripts/make_public_export.py:8:1: E401 [*] Multiple imports on one line
+scripts/make_public_export.py:12:85: E501 Line too long (106 > 88)
+scripts/make_public_export.py:13:79: E501 Line too long (118 > 88)
+scripts/make_public_export.py:16:32: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:17:1: S202 Uses of `tarfile.extractall()`
+scripts/make_public_export.py:17:33: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_public_export.py:17:48: S607 Starting a process with a partial executable path
+scripts/make_public_export.py:17:89: E501 Line too long (149 > 88)
+scripts/make_public_export.py:18:89: E501 Line too long (136 > 88)
+scripts/make_public_export.py:21:89: E501 Line too long (93 > 88)
+scripts/make_public_export.py:24:45: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:25:8: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:26:5: S112 `try`-`except`-`continue` detected, consider logging the exception
+scripts/make_public_export.py:26:21: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:29:35: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:31:89: E501 Line too long (171 > 88)
+scripts/make_public_export.py:31:90: F541 [*] f-string without any placeholders
+scripts/make_public_export.py:31:154: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:32:34: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:33:34: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:34:15: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:34:30: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:35:14: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:37:1: E402 Module level import not at top of file
+scripts/make_public_export.py:42:38: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:47:89: E501 Line too long (89 > 88)
+scripts/make_public_export.py:48:15: E702 Multiple statements on one line (semicolon)
+scripts/make_public_export.py:49:61: E501 Line too long (98 > 88)
+scripts/make_public_export.py:51:1: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_public_export.py:51:89: E501 Line too long (108 > 88)
+scripts/make_public_export.py:53:1: E402 Module level import not at top of file
+scripts/make_public_export.py:55:5: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_public_export.py:55:89: E501 Line too long (120 > 88)
+scripts/make_public_export.py:56:89: E501 Line too long (128 > 88)
+scripts/make_public_export.py:62:12: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:63:25: E701 Multiple statements on one line (colon)
+scripts/make_public_export.py:67:30: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_public_export.py:67:45: S607 Starting a process with a partial executable path
+scripts/make_public_export.py:67:89: E501 Line too long (112 > 88)
+scripts/make_public_export.py:69:89: E501 Line too long (160 > 88)
+scripts/make_submission.py:3:63: E501 Line too long (122 > 88)
+scripts/make_submission.py:4:72: E501 Line too long (135 > 88)
+scripts/make_submission.py:7:1: E401 [*] Multiple imports on one line
+scripts/make_submission.py:7:89: E501 Line too long (90 > 88)
+scripts/make_submission.py:9:32: E702 Multiple statements on one line (semicolon)
+scripts/make_submission.py:9:89: E501 Line too long (95 > 88)
+scripts/make_submission.py:11:8: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_submission.py:11:23: S607 Starting a process with a partial executable path
+scripts/make_submission.py:11:89: E501 Line too long (138 > 88)
+scripts/make_submission.py:12:9: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_submission.py:12:24: S607 Starting a process with a partial executable path
+scripts/make_submission.py:12:89: E501 Line too long (120 > 88)
+scripts/make_submission.py:13:39: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_submission.py:13:54: S607 Starting a process with a partial executable path
+scripts/make_submission.py:13:89: E501 Line too long (139 > 88)
+scripts/make_submission.py:18:26: E701 Multiple statements on one line (colon)
+scripts/make_submission.py:21:48: E702 Multiple statements on one line (semicolon)
+scripts/make_submission.py:21:89: E501 Line too long (90 > 88)
+scripts/make_submission.py:22:50: E702 Multiple statements on one line (semicolon)
+scripts/make_submission.py:23:80: E501 Line too long (134 > 88)
+scripts/make_submission.py:25:89: E501 Line too long (168 > 88)
+scripts/make_submission.py:31:9: S202 Uses of `tarfile.extractall()`
+scripts/make_submission.py:32:13: S603 `subprocess` call: check for execution of untrusted input
+scripts/make_submission.py:32:28: S607 Starting a process with a partial executable path
+scripts/make_submission.py:32:89: E501 Line too long (129 > 88)
+scripts/make_submission.py:33:21: E741 Ambiguous variable name: `l`
+scripts/make_submission.py:33:89: E501 Line too long (94 > 88)
+scripts/make_submission.py:34:78: E501 Line too long (95 > 88)
+scripts/make_submission.py:35:84: E501 Line too long (136 > 88)
+scripts/make_submission.py:35:123: E741 Ambiguous variable name: `l`
+scripts/make_submission.py:37:7: E701 Multiple statements on one line (colon)
+scripts/prom_query.py:2:71: E501 Line too long (111 > 88)
+scripts/prom_query.py:3:1: E401 [*] Multiple imports on one line
+terraform/policies/check_plan.py:4:86: E501 Line too long (101 > 88)
+terraform/policies/check_plan.py:5:68: E501 Line too long (92 > 88)
+terraform/policies/check_plan.py:7:63: E501 Line too long (102 > 88)
+terraform/policies/check_plan.py:9:1: E401 [*] Multiple imports on one line
+terraform/policies/check_plan.py:43:65: E501 Line too long (123 > 88)
+terraform/policies/check_plan.py:44:75: E501 Line too long (111 > 88)
+terraform/policies/check_plan.py:45:77: E702 Multiple statements on one line (semicolon)
+terraform/policies/check_plan.py:45:81: E501 Line too long (94 > 88)
+terraform/policies/check_plan.py:50:79: E501 Line too long (121 > 88)
+terraform/policies/check_plan.py:52:66: E501 Line too long (111 > 88)
+terraform/policies/check_plan.py:53:68: E501 Line too long (128 > 88)
+terraform/policies/check_plan.py:55:89: E501 Line too long (99 > 88)
+terraform/policies/check_plan.py:56:63: E501 Line too long (112 > 88)
+terraform/policies/check_plan.py:58:89: E501 Line too long (105 > 88)
+terraform/policies/check_plan.py:65:73: E501 Line too long (96 > 88)
+terraform/policies/check_plan.py:66:81: E501 Line too long (99 > 88)
+terraform/policies/check_plan.py:66:82: E702 Multiple statements on one line (semicolon)
+terraform/policies/check_plan.py:71:89: E501 Line too long (126 > 88)
+terraform/policies/check_plan.py:74:76: E501 Line too long (129 > 88)
+terraform/policies/check_plan.py:76:75: E501 Line too long (112 > 88)
+terraform/policies/check_plan.py:77:89: E501 Line too long (125 > 88)
+terraform/policies/check_plan.py:81:19: E702 Multiple statements on one line (semicolon)
+terraform/policies/check_plan.py:86:74: E702 Multiple statements on one line (semicolon)
+terraform/policies/check_plan.py:86:82: E501 Line too long (90 > 88)
+terraform/policies/check_plan.py:87:30: E702 Multiple statements on one line (semicolon)
+terraform/policies/check_plan.py:89:85: E501 Line too long (110 > 88)
+terraform/policies/check_plan.py:90:87: E501 Line too long (148 > 88)
+terraform/policies/check_plan.py:94:89: E501 Line too long (113 > 88)
+terraform/policies/check_plan.py:98:89: E501 Line too long (139 > 88)
+terraform/policies/check_plan.py:99:89: E501 Line too long (93 > 88)
+terraform/policies/check_plan.py:101:86: E501 Line too long (114 > 88)
+terraform/policies/check_plan.py:103:67: E501 Line too long (115 > 88)
+terraform/policies/check_plan.py:104:71: E501 Line too long (140 > 88)
+terraform/policies/check_plan.py:105:89: E501 Line too long (143 > 88)
+terraform/policies/check_plan.py:110:89: E501 Line too long (160 > 88)
+terraform/policies/check_plan.py:113:75: E501 Line too long (134 > 88)
+terraform/policies/check_plan.py:115:70: E501 Line too long (91 > 88)
+terraform/policies/check_plan.py:123:63: E501 Line too long (112 > 88)
+terraform/policies/check_plan.py:124:89: E501 Line too long (95 > 88)
+terraform/policies/check_plan.py:126:89: E501 Line too long (94 > 88)
+terraform/policies/check_plan.py:128:80: E501 Line too long (107 > 88)
+terraform/policies/check_plan.py:141:87: E501 Line too long (132 > 88)
+terraform/policies/test_check_plan.py:3:1: E401 [*] Multiple imports on one line
+terraform/policies/test_check_plan.py:10:89: E501 Line too long (131 > 88)
+terraform/policies/test_check_plan.py:17:89: E501 Line too long (92 > 88)
+terraform/policies/test_check_plan.py:18:89: E501 Line too long (91 > 88)
+terraform/policies/test_check_plan.py:19:89: E501 Line too long (121 > 88)
+terraform/policies/test_check_plan.py:20:89: E501 Line too long (100 > 88)
+terraform/policies/test_check_plan.py:21:89: E501 Line too long (106 > 88)
+terraform/policies/test_check_plan.py:24:89: E501 Line too long (98 > 88)
+terraform/policies/test_check_plan.py:25:89: E501 Line too long (103 > 88)
+terraform/policies/test_check_plan.py:27:89: E501 Line too long (89 > 88)
+terraform/policies/test_check_plan.py:28:89: E501 Line too long (91 > 88)
+terraform/policies/test_check_plan.py:29:89: E501 Line too long (107 > 88)
+terraform/policies/test_check_plan.py:35:89: E501 Line too long (114 > 88)
+terraform/policies/test_check_plan.py:47:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:47:89: E501 Line too long (116 > 88)
+terraform/policies/test_check_plan.py:51:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:51:89: E501 Line too long (118 > 88)
+terraform/policies/test_check_plan.py:55:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:55:89: E501 Line too long (125 > 88)
+terraform/policies/test_check_plan.py:59:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:59:89: E501 Line too long (90 > 88)
+terraform/policies/test_check_plan.py:63:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:63:89: E501 Line too long (102 > 88)
+terraform/policies/test_check_plan.py:67:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:67:89: E501 Line too long (117 > 88)
+terraform/policies/test_check_plan.py:71:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:75:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:75:89: E501 Line too long (101 > 88)
+terraform/policies/test_check_plan.py:85:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:85:89: E501 Line too long (128 > 88)
+terraform/policies/test_check_plan.py:90:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:90:89: E501 Line too long (92 > 88)
+terraform/policies/test_check_plan.py:91:89: E501 Line too long (105 > 88)
+terraform/policies/test_check_plan.py:95:89: E501 Line too long (92 > 88)
+terraform/policies/test_check_plan.py:98:89: E501 Line too long (93 > 88)
+terraform/policies/test_check_plan.py:101:89: E501 Line too long (123 > 88)
+terraform/policies/test_check_plan.py:104:89: E501 Line too long (123 > 88)
+terraform/policies/test_check_plan.py:108:89: E501 Line too long (123 > 88)
+terraform/policies/test_check_plan.py:111:89: E501 Line too long (123 > 88)
+terraform/policies/test_check_plan.py:114:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:114:89: E501 Line too long (92 > 88)
+terraform/policies/test_check_plan.py:119:89: E501 Line too long (100 > 88)
+terraform/policies/test_check_plan.py:122:32: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:123:45: E702 Multiple statements on one line (semicolon)
+terraform/policies/test_check_plan.py:123:89: E501 Line too long (96 > 88)
+tests/load/rtt.py:1:1: E401 [*] Multiple imports on one line
+tests/load/rtt.py:1:24: F401 [*] `statistics` imported but unused
+tests/load/rtt.py:7:56: E702 Multiple statements on one line (semicolon)
+tests/load/rtt.py:7:89: E501 Line too long (108 > 88)
+tests/load/rtt.py:7:98: E702 Multiple statements on one line (semicolon)
+tests/load/rtt.py:8:25: E701 Multiple statements on one line (colon)
+tests/load/rtt.py:10:15: E702 Multiple statements on one line (semicolon)
+tests/load/rtt.py:10:89: E501 Line too long (119 > 88)
+tests/load/rtt.py:11:89: E501 Line too long (100 > 88)
+Found 229 errors.
+[*] 14 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).
+exit=1

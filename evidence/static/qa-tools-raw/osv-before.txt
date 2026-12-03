@@ -1,0 +1,25 @@
+# osv-scanner
+Scanning dir /src
+Starting filesystem walk for root: /
+Scanned repo/app/package-lock.json file and found 93 packages
+End status: 56 dirs visited, 316 inodes visited, 1 Extract calls, 85.256501ms elapsed, 85.256667ms wall time
+
+Total 4 packages affected by 11 known vulnerabilities (1 Critical, 1 High, 8 Medium, 1 Low, 0 Unknown) from 1 ecosystem.
+11 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+-------------+---------+---------------+---------------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE     | VERSION | FIXED VERSION | SOURCE                    |
++-------------------------------------+------+-----------+-------------+---------+---------------+---------------------------+
+| https://osv.dev/GHSA-27r3-jxmh-p828 | 7.5  | npm       | body-parser | 1.20.5  | 1.20.9        | src/app/package-lock.json |
+| https://osv.dev/GHSA-v422-hmwv-36x6 | 3.7  | npm       | body-parser | 1.20.5  | 1.20.6        | src/app/package-lock.json |
+| https://osv.dev/GHSA-jqcg-44mw-7w3h | 9.1  | npm       | proxy-addr  | 2.0.7   | 2.0.8         | src/app/package-lock.json |
+| https://osv.dev/GHSA-4mjr-xmp4-gh2g | 6.3  | npm       | qs          | 6.14.2  | 6.16.0        | src/app/package-lock.json |
+| https://osv.dev/GHSA-6pq8-jhm2-2vcw | 6.3  | npm       | qs          | 6.14.2  | 6.16.1        | src/app/package-lock.json |
+| https://osv.dev/GHSA-q8mj-m7cp-5q26 | 6.3  | npm       | qs          | 6.14.2  | 6.15.2        | src/app/package-lock.json |
+| https://osv.dev/GHSA-x5fp-wj9c-mxmx | 6.3  | npm       | qs          | 6.14.2  | 6.16.0        | src/app/package-lock.json |
+| https://osv.dev/GHSA-4mjr-xmp4-gh2g | 6.3  | npm       | qs          | 6.15.1  | 6.16.0        | src/app/package-lock.json |
+| https://osv.dev/GHSA-6pq8-jhm2-2vcw | 6.3  | npm       | qs          | 6.15.1  | 6.16.1        | src/app/package-lock.json |
+| https://osv.dev/GHSA-q8mj-m7cp-5q26 | 6.3  | npm       | qs          | 6.15.1  | 6.15.2        | src/app/package-lock.json |
+| https://osv.dev/GHSA-x5fp-wj9c-mxmx | 6.3  | npm       | qs          | 6.15.1  | 6.16.0        | src/app/package-lock.json |
++-------------------------------------+------+-----------+-------------+---------+---------------+---------------------------+
+exit=1

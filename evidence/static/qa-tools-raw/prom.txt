@@ -1,0 +1,14 @@
+# promtool / amtool
+Checking emb/laundry-rules.yml
+  SUCCESS: 7 rules found
+
+exit=0
+Checking 'emb/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 1 receivers
+ - 0 templates
+
+exit=0

@@ -454,9 +454,15 @@
 ### 도구 기반 품질 점검 · 의존성 갱신 (12/03 KST 11:05\~11:57)
 - 사용자 요청: "품질 평가 전문가들이 활용하는 도구와 기준을 적용해 검증돌려". 대상은 제출 커밋 a35a5b6을 `git archive`로 푼 사본(비밀 파일 없음). 도구 13종 결과와 오탐 분류: `evidence/static/qa-tools-1.txt`.
 - 실질 지적 1건: 앱 의존성 알려진 취약점(npm audit 3개 패키지: proxy-addr critical · body-parser high · qs moderate, OSV 11건). README 재현 절차의 `npm ci`도 이 경고를 출력. 도달 가능성은 body-parser(압축 본문, `express.json()` 기본값)만 해당, 로컬 재현 14회(Node 24 · 18)는 모두 실패(`evidence/static/dependency-audit.txt`). 그 밖: Semgrep 5건(1건 문서화된 DB 인증서 미검증, 4건 오탐), Bandit · Ruff · ShellCheck 오탐 · 형식, IaC · promtool · trufflehog · 링크 · 회귀 통과.
-- (사용자 결정 A안, 자리 비움 중 관련 작업 승인을 미리 줌) `cd app && npm update`(package.json 범위 안, 패키지 11개 판 변경, qs만 마이너) → audit 0 · OSV 0.
-- 재배포 `config/deploy.sh web` 11:51:35\~11:51:42(7초) 정상. 배포 중 LB 탐침 명령에 셸 글로브 오류(AI 실수, 사례 22)가 있어 같은 내용을 11:52:02\~11:52:11에 한 번 더 적용하며 0.2초 간격 조회 47건 기록: 200 43 · 502 4(web 재시작 순간, S4 rolling과 같은 현상). `evidence/deploy/redeploy-web-deps.log`.
+- (사용자 결정 A안, 자리 비움 중 관련 작업 승인을 미리 줌) `cd app && npm update`(package.json 범위 안, 패키지 10개 판 변경 + body-parser 안의 qs 1개 제거, qs만 마이너) → audit 0 · OSV 0.
+- 재배포 `config/deploy.sh web` 11:51:35\~11:51:42(7초) 정상. 배포 중 LB 탐침 명령에 셸 글로브 오류(AI 실수, 사례 22)가 있어 같은 내용을 11:52:02\~11:52:11에 한 번 더 적용하며 0.2초 간격 조회 47건 기록: 200 43 · 502 4(web 재시작 순간, S4 rolling과 같은 현상). 배포 출력 `evidence/deploy/redeploy-web-deps.log`, 탐침 결과 `evidence/app/smoke-deps.txt` 6번.
 - 확인(`evidence/app/smoke-deps.txt`, 쓰기 없는 요청만): 두 web의 express 4.22.3 · body-parser 1.20.9 · qs 6.16.2 · proxy-addr 2.0.8(Node 18.19.1), healthz 정상, 조회 200 · 이름 없음 · X-Powered-By 없음, 잘못된 본문 400, gzip 본문은 앱 검증까지 도달, 압축 뒤 바이트 요청 400 뒤에도 두 앱 재시작 0회. 권한 · 화면 시험(`app-authz.sh` 등)은 시험 데이터를 만들고 앱 코드가 바뀌지 않아 다시 돌리지 않음.
 - 기존 부하 · 장애 측정은 갱신 전 판으로 한 것(리포트 5.1에 표기).
 - 갱신 뒤 다시 점검(커밋 3d07df1 기준): 로컬 이력 57커밋 유출 0, zip 264개 · 금지 이름 0 · NFC 0 · 유출 0, 공개 사본 11커밋 유출 0 · IP 0 · 학번(모든 커밋) 0 · 경로 0. 리포트 5.5 표 갱신.
 - 정정(11:59): 로컬 재현 횟수를 8회로 잘못 셌음 → 실행 기록 기준 14회(Node 24 10 · Node 18 4), 사례 22의 잠금 파일 경위 문구를 git 이력에 맞게 고침. 리포트는 바뀌지 않아 5.5 표(점검 커밋 3d07df1 기준)는 그대로.
+
+### 독립 검증(gemini-audit) · 지적 반영 (12/03 KST 12:50\~13:30)
+- 사용자 요청: "agy 플러그인 사용해서 동일 방식 독립검증해". 준비(AI): 블라인드 폴더 2개. ① 도구 지적 판정: 직전 공개 커밋(a35a5b6과 같은 내용, 가림본), 도구 원본 출력 13종, 권고문 7건, express · body-parser · proxy-addr 소스 일부, Claude 판정 파일 제외(gemini-4-neon-high). ② 변경분 사실 확인: 최종 공개 커밋(c0c06f2와 같은 내용, 가림본)과 직전 대비 변경분(gemini-4-hydrogen-high). 둘 다 읽기 전용 · 샌드박스, 접근 기록상 폴더 안 읽기만(168 · 72회), 명령 0.
+- 결과: ① 의존성 7건 판정(도달 1 · 미도달 6) 같음. Claude가 오탐 · 형식으로 묶은 3건(`cs_query.py` assert 가드, `run-stages.sh` cd 실패 · $DIR 인용)은 실제 결함(낮음). body-parser는 Gemini가 코드 경로상 "확실 도달"로 봤으나 로컬 재현 14회는 모두 실패라 문서 표기("권고상 해당, 재현 실패") 유지. ② 주장 18개: 일치 11 · 불일치 2 · 확인불가 5(원본 미보관 등). Claude가 원본과 대조: THIRD_PARTY 옛 값, 리포트 9장 범위 문구 · 5.1 범위 누락, 판정 메모 오류, worklog 표기 오류는 맞음. "OSV 4개 패키지 누락(높음)"은 qs 두 판을 따로 센 것이라 빠진 권고 없음 → 표기 보충만(낮음).
+- (사용자 결정, 추천안) 문서 정정(THIRD_PARTY 89개 · express 4.22.3, 리포트 5.1 · 9장 범위, 판정 메모, dependency-audit의 OSV 설명 · qs 출시일, worklog 표기), 원본 출력 `evidence/static/qa-tools-raw/` 추가(재현 14회는 13:14에 같은 스크립트로 다시 실행해 원본 저장, 결과 같음), 스크립트 결함 3건은 고치지 않고 리포트 5.1 남은 결함에 기록. ai-log 사례 23 · 방향 결정 14 · 검증 15.
+- 반영 뒤 다시 점검(커밋 698f1bb 기준): 로컬 이력 60커밋 유출 0, zip 287개(원본 출력 23개 추가) · 금지 이름 0 · NFC 0 · 유출 0, 공개 사본 13커밋 유출 0 · IP 0 · 학번(모든 커밋) 0 · 경로 0. 리포트 5.5 표 갱신.

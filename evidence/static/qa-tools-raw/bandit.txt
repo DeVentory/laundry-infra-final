@@ -1,0 +1,290 @@
+# bandit 1.9.4
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.14.3
+Run started:2026-12-03 02:11:45.284226+00:00
+
+Test results:
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: ./scenarios/s1/analyze.py:4:0
+3	사용법: python3 analyze.py <결과 폴더> <새 주 서버 이름>"""
+4	import subprocess, sys, pathlib, collections
+5	out = pathlib.Path(sys.argv[1]); newp = sys.argv[2]
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: ./scenarios/s1/analyze.py:18:9
+17	ssh = ['ssh', '-F', str(pathlib.Path(__file__).resolve().parents[2] / 'config/.generated/ssh_config'), newp,
+18	       f"sudo -u postgres psql -qAt -d laundry -c \"SELECT room FROM users WHERE room LIKE 's1-{run}-%'\""]
+19	present = set(subprocess.run(ssh, capture_output=True, text=True, timeout=60).stdout.split())
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scenarios/s1/analyze.py:19:14
+18	       f"sudo -u postgres psql -qAt -d laundry -c \"SELECT room FROM users WHERE room LIKE 's1-{run}-%'\""]
+19	present = set(subprocess.run(ssh, capture_output=True, text=True, timeout=60).stdout.split())
+20	acked = {r[2] for r in ok}
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: ./scenarios/s4/probe_local.py:14:19
+13	        try:
+14	            code = urllib.request.urlopen(req, timeout=3).status
+15	        except urllib.error.HTTPError as e:
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: ./scripts/cs_expunge.py:21:13
+20	    try:
+21	        with urllib.request.urlopen(url, timeout=60) as r:
+22	            return json.load(r)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: ./scripts/cs_query.py:11:0
+10	cmd = sys.argv[2]
+11	assert cmd.startswith(("list", "query")), "읽기 전용 명령만 허용"
+12	k, s = load_keys(sys.argv[1])
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: ./scripts/make_public_export.py:8:0
+7	  숫자 사이에 따옴표 · 공백 같은 글자가 끼어 나뉜 형태도 함께 가린다."""
+8	import io, os, re, subprocess, sys, tarfile, pathlib, collections
+9	SID = os.environ.get('MASK_SID', '')
+
+--------------------------------------------------
+>> Issue: [B202:tarfile_unsafe_members] tarfile.extractall used without any validation. Please check and discard dangerous members.
+   Severity: High   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b202_tarfile_unsafe_members.html
+   Location: ./scripts/make_public_export.py:17:0
+16	out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
+17	tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)
+18	ip = re.compile(r'(?<![\d.])(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.(?!0(?!\d))\d{1,3}|220\.149\.\d{1,3}\.\d{1,3})(?!\d|/\d)')
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: ./scripts/make_public_export.py:17:32
+16	out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
+17	tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)
+18	ip = re.compile(r'(?<![\d.])(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.(?!0(?!\d))\d{1,3}|220\.149\.\d{1,3}\.\d{1,3})(?!\d|/\d)')
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_public_export.py:17:32
+16	out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
+17	tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)
+18	ip = re.compile(r'(?<![\d.])(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.(?!0(?!\d))\d{1,3}|220\.149\.\d{1,3}\.\d{1,3})(?!\d|/\d)')
+
+--------------------------------------------------
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b112_try_except_continue.html
+   Location: ./scripts/make_public_export.py:26:4
+25	    try: t = f.read_text(encoding='utf-8')
+26	    except Exception: continue
+27	    n = t
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_public_export.py:51:0
+50	skipped = []
+51	subprocess.run([sys.executable, str(out / 'scripts/build_report_html.py')], check=True, capture_output=True)
+52	chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_public_export.py:55:4
+54	with tempfile.TemporaryDirectory() as prof:
+55	    subprocess.run([chrome, '--headless=new', '--disable-gpu', f'--user-data-dir={prof}', '--virtual-time-budget=25000',
+56	                    '--no-pdf-header-footer', f'--print-to-pdf={out / "docs/REPORT.pdf"}', (out / 'docs/REPORT.html').as_uri()],
+57	                   check=True, capture_output=True)
+58	st['PDF 재생성'] += 1
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: ./scripts/make_public_export.py:67:29
+66	pdf_left = [str(f.relative_to(out)) for f in out.rglob('*.pdf')
+67	            if SID_RE.search(subprocess.run(['pdftotext', str(f), '-'], capture_output=True, text=True).stdout)]
+68	print('PDF 텍스트에 학번 남음:', pdf_left)
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_public_export.py:67:29
+66	pdf_left = [str(f.relative_to(out)) for f in out.rglob('*.pdf')
+67	            if SID_RE.search(subprocess.run(['pdftotext', str(f), '-'], capture_output=True, text=True).stdout)]
+68	print('PDF 텍스트에 학번 남음:', pdf_left)
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: ./scripts/make_submission.py:7:0
+6	"""
+7	import io, re, subprocess, sys, tarfile, tempfile, unicodedata, zipfile, pathlib, datetime
+8	root = pathlib.Path(__file__).resolve().parents[1]
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: ./scripts/make_submission.py:11:7
+10	top = unicodedata.normalize('NFC', out.stem) + '/'
+11	head = subprocess.run(['git', '-C', str(root), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+12	dirty = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_submission.py:11:7
+10	top = unicodedata.normalize('NFC', out.stem) + '/'
+11	head = subprocess.run(['git', '-C', str(root), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+12	dirty = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: ./scripts/make_submission.py:12:8
+11	head = subprocess.run(['git', '-C', str(root), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+12	dirty = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
+13	tar = tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout))
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_submission.py:12:8
+11	head = subprocess.run(['git', '-C', str(root), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+12	dirty = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
+13	tar = tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout))
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: ./scripts/make_submission.py:13:38
+12	dirty = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
+13	tar = tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout))
+14	out.parent.mkdir(parents=True, exist_ok=True)
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_submission.py:13:38
+12	dirty = subprocess.run(['git', '-C', str(root), 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
+13	tar = tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout))
+14	out.parent.mkdir(parents=True, exist_ok=True)
+
+--------------------------------------------------
+>> Issue: [B202:tarfile_unsafe_members] tarfile.extractall used without any validation. Please check and discard dangerous members.
+   Severity: High   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b202_tarfile_unsafe_members.html
+   Location: ./scripts/make_submission.py:31:8
+30	    with tempfile.TemporaryDirectory() as d:
+31	        z.extractall(d)
+32	        r = subprocess.run(['gitleaks', 'dir', '--no-banner', '--redact', '--exit-code', '0', d], capture_output=True, text=True)
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: ./scripts/make_submission.py:32:12
+31	        z.extractall(d)
+32	        r = subprocess.run(['gitleaks', 'dir', '--no-banner', '--redact', '--exit-code', '0', d], capture_output=True, text=True)
+33	        gl = [l for l in (r.stdout + r.stderr).splitlines() if 'leaks' in l or 'scanned' in l]
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: ./scripts/make_submission.py:32:12
+31	        z.extractall(d)
+32	        r = subprocess.run(['gitleaks', 'dir', '--no-banner', '--redact', '--exit-code', '0', d], capture_output=True, text=True)
+33	        gl = [l for l in (r.stdout + r.stderr).splitlines() if 'leaks' in l or 'scanned' in l]
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: ./scripts/prom_query.py:6:20
+5	    url = 'http://127.0.0.1:9090/api/v1/query?' + urllib.parse.urlencode({'query': q})
+6	    res = json.load(urllib.request.urlopen(url, timeout=20))['data']['result']
+7	    for r in res:
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 499
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 20
+		Medium: 4
+		High: 2
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 0
+		High: 25
+Files skipped (0):
+exit=1

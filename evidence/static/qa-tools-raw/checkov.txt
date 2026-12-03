@@ -1,0 +1,6 @@
+# checkov 3.4.11 기본 정책 + 사용자 정책 · HEAD a35a5b6 사본
+terraform scan results:
+
+Passed checks: 5, Failed checks: 0, Skipped checks: 0
+
+

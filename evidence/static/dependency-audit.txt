@@ -16,8 +16,8 @@ qs array-limit bypass via bracket-key comma parsing - https://github.com/advisor
 qs: Denial of Service via Attacker Controlled isBuffer - https://github.com/advisories/GHSA-4mjr-xmp4-gh2g
 qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS) - https://github.com/advisories/GHSA-6pq8-jhm2-2vcw
 3 vulnerabilities (1 moderate, 1 high, 1 critical)
-OSV-Scanner: 4개 패키지 11건(Critical 1, High 1, Medium 8, Low 1)
-잠금 파일 커밋 11/30, 수정판 출시 body-parser 1.20.9 = 10/22, proxy-addr 2.0.8 = 9/15 (npm view <패키지> time) → 커밋 시점에 이미 고칠 수 있었다.
+OSV-Scanner: 4개 패키지 11건(Critical 1, High 1, Medium 8, Low 1). 4개는 body-parser · proxy-addr와 qs 6.14.2 · 6.15.1 두 판을 따로 센 것이라 패키지 종류는 npm audit과 같은 3개, 권고도 같은 7건(원본 qa-tools-raw/osv-before.txt)
+잠금 파일 커밋 11/30, 수정판 출시 body-parser 1.20.9 = 10/22, proxy-addr 2.0.8 = 9/15, qs 6.15.2 = 5/16 · 6.16.0 = 8/29 · 6.16.1 = 10/14 (npm view <패키지> time) → 커밋 시점에 이미 고칠 수 있었다.
 
 ## 2) 이 앱에서 도달 가능한가
 - proxy-addr GHSA-jqcg-44mw-7w3h: Express 'trust proxy'에 IPv4-mapped IPv6 서브넷을 줄 때만 해당. app/에 app.set('trust proxy') 없음 → 도달 안 함.
@@ -25,7 +25,7 @@ OSV-Scanner: 4개 패키지 11건(Critical 1, High 1, Medium 8, Low 1)
 - qs GHSA-4mjr · 6pq8 · q8mj: qs.stringify 경로. 앱은 qs를 직접 쓰지 않음 → 도달 안 함.
 - body-parser GHSA-v422-hmwv-36x6: limit에 잘못된 값을 줄 때만. 앱은 express.json() 기본값 → 도달 안 함.
 - body-parser GHSA-27r3-jxmh-p828(압축 본문 뒤 바이트로 프로세스 종료): app/server.js:82 express.json() 기본값(inflate 켜짐)이 권고문이 말하는 경로 → 해당.
-  로컬 재현 시도 14회(Node 24.14에서 10회, Node 18.20에서 4회: gzip · deflate, 한 번에 · 0.5초 뒤 나눠 보내기, 뒤따르는 바이트 종류 변경)에서는 프로세스가 죽지 않음 → 실제 종료는 확인 못함.
+  로컬 재현 시도(원본 qa-tools-raw/repro/) 14회(Node 24.14에서 10회, Node 18.20에서 4회: gzip · deflate, 한 번에 · 0.5초 뒤 나눠 보내기, 뒤따르는 바이트 종류 변경)에서는 프로세스가 죽지 않음 → 실제 종료는 확인 못함.
 
 ## 3) 조치
 - (cd app && npm update) — package.json 범위(^) 안. 바뀐 판: express 4.22.1→4.22.3, body-parser 1.20.5→1.20.9, qs 6.14.2→6.16.2(마이너),

@@ -1,0 +1,3 @@
+write /dev/stdout: broken pipe
+# tflint 컨테이너 TFLint version 0.66.0
+exit=0

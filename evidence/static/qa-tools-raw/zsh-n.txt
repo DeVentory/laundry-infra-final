@@ -1,0 +1,10 @@
+# zsh -n (구문 검사만) · zsh 5.9 (arm64-apple-darwin26.0)
+OK config/deploy.sh
+OK config/rotate-db-password.sh
+OK scenarios/cache-compare.sh
+OK scenarios/s1/run-partition.sh
+OK scenarios/s4/run-rotation.sh
+OK scenarios/security/app-authz.sh
+OK scripts/plan-check.sh
+OK scripts/secret_check.sh
+OK tests/failover/fence_path_sim.sh

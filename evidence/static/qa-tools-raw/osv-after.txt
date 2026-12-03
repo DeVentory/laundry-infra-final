@@ -1,0 +1,7 @@
+# osv-scanner scan source -r (갱신 뒤 app/package-lock.json만 복사한 폴더)
+Scanning dir /src
+Starting filesystem walk for root: /
+Scanned app/package-lock.json file and found 92 packages
+End status: 1 dirs visited, 2 inodes visited, 1 Extract calls, 2.548208ms elapsed, 2.54825ms wall time
+
+No issues found

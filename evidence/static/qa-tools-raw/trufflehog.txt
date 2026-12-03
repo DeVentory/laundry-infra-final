@@ -1,0 +1,2 @@
+# trufflehog 3.100.1 filesystem repo --no-verification (stderr 요약 줄)
+finished scanning	{"chunks": 1825, "bytes": 21592070, "verified_secrets": 0, "unverified_secrets": 0, "scan_duration": "76.084125ms", "trufflehog_version": "3.100.1", "verification_caching": {"Hits":0,"Misses":0,"HitsWasted":0,"AttemptsSaved":0,"VerificationTimeSpentMS":0}}

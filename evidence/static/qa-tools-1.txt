@@ -6,9 +6,9 @@
 | --- | --- | --- | --- |
 | 의존성 알려진 취약점 | npm audit 11.9.0, OSV-Scanner | 3개 패키지(critical 1 · high 1 · moderate 1), OSV 11건 | 실제 지적 → 12/03 갱신 · 재배포(dependency-audit.txt) |
 | JS · Python 보안 정적 분석 | Semgrep 351규칙(javascript · nodejs · owasp-top-ten · python · secrets · terraform), --metrics=off | 5건 | 1건 문서화된 한계, 4건 오탐 |
-| Python 보안 | Bandit 1.9.4 | High 2 · Medium 4 · Low 20 | 오탐(운영자 스크립트, 입력이 자기 저장소 · 고정 URL) |
+| Python 보안 | Bandit 1.9.4 | High 2 · Medium 4 · Low 20 | 오탐(운영자 스크립트, 입력이 자기 저장소 · 스킴 고정 URL). 단 scripts/cs_query.py:11 B101 assert 가드는 실제 결함(낮음, 정정 아래) |
 | Python 린트 | Ruff 0.17.6 (E,F,B,S) | 229건(E501 133 · E702 42 · E401 12 · E701 11 · S603 9 · S607 6 등) | 형식 위주, 결함 아님(F401 · F541 · B007 각 1건 사소) |
-| bash | ShellCheck stable (-s bash: 역할 스크립트 4, bash 스크립트 2, 내장 스크립트 2) | error 0 · warning 5 · note 22 | 형식 · 오탐 |
+| bash | ShellCheck stable (-s bash: 역할 스크립트 4, bash 스크립트 2, 내장 스크립트 2) | error 0 · warning 5 · note 22 | 형식 · 오탐. 단 tests/load/run-stages.sh의 cd 실패 처리 없음(SC2164) · $DIR 미인용(SC2086)은 실제 결함(낮음, 정정 아래) |
 | zsh | zsh -n 5.9 (ShellCheck는 zsh 미지원) | 9개 모두 OK | 구문만 확인 |
 | IaC | checkov 3.4.11, trivy 0.76.2 config, tflint 0.66.0(컨테이너) | 실패 0 · 0 · 0 | CloudStack 전용 규칙이 없어 0건이 안전 보증은 아님 → 자체 정책 check_plan.py(시험 20개 OK) |
 | 모니터링 설정 | promtool, amtool(prom 공식 컨테이너) | 규칙 7개 SUCCESS, alertmanager SUCCESS | 통과 |
@@ -21,14 +21,22 @@
 - app/db.js:20 rejectUnauthorized: false → DB 인증서 검증 안 함. 코드 주석과 REPORT 5.1의 "전송 구간 암호화" 항목에 남은 일로 밝힘.
 - config/roles/web.sh:71 nginx $host → 앱이 Host 값을 쓰지 않음(req.hostname · headers.host 없음), default_server · server_name _ → 오탐.
 - config/deploy.sh:65 $host → 셸 변수(호스트 이름)를 nginx 규칙이 잘못 잡음 → 오탐.
-- scenarios/s1/analyze.py:19, scripts/make_public_export.py:51 subprocess → 운영자가 자기 CSV · 자기 경로로 실행 → 오탐.
+- scenarios/s1/analyze.py:19, scripts/make_public_export.py:51 subprocess → 운영자가 자기 시험 기록(probe.log, 공백 구분) · 자기 경로로 실행, shell=False 목록 호출 → 오탐.
 
 ## 메모: Bandit High 2 · Medium 4
-- B202 tarfile.extractall(make_public_export.py:17, make_submission.py:31): 입력이 자기 저장소의 git archive. 실행은 Python 3.14(기본 data 필터).
-- B310 urlopen(prom_query.py, probe_local.py, cs_expunge.py): 코드에 고정된 http(s) 주소.
-- B608(analyze.py:18, 신뢰도 Low): 시험 실행 ID(자기 CSV)로 만든 조회문.
+- B202(make_public_export.py:17 tarfile.extractall, make_submission.py:31 zipfile.ZipFile.extractall): 입력은 자기 저장소의 git archive와 그것으로 방금 만든 zip.
+- B310 urlopen(prom_query.py, probe_local.py, cs_expunge.py): 스킴이 코드에 고정(http · https). 호스트는 prom_query · cs_expunge는 상수, probe_local은 운영자가 넘기는 LB 주소(sys.argv[1]).
+- B608(analyze.py:18, 신뢰도 Low): 시험 실행 ID(자기 시험 기록 probe.log의 타임스탬프)로 만든 조회문.
 
 ## 하지 않은 것
 - hadolint(Dockerfile 없음), zizmor(GitHub Actions 없음).
 - 운영 중 시스템 대상 동적 점검(DAST): 클라우드에 공격 트래픽을 보내지 않음. 의존성 수정 뒤 확인은 evidence/app/smoke-deps.txt(쓰기 없는 요청만).
 - 이 도구들은 CWE · OWASP Top 10, 알려진 CVE, 셸 정확성, IaC 기본 설정을 본다. ISO/IEC 25010 · OWASP ASVS 적합성 증명은 아니다.
+
+## 정정(12/03 오후, Gemini 독립 검증 반영)
+- 원본 출력을 qa-tools-raw/에 추가했다.
+- 처음에 오탐 · 형식으로 묶었던 3건은 실제 결함(낮음)이다. 고치지 않고 남은 결함으로 둔다(측정에 쓴 스크립트라 증거 시점과 맞추기 위해).
+  - scripts/cs_query.py:11 읽기 전용 가드가 assert라 python3 -O 실행 때 빠진다(Bandit B101 · Ruff S101).
+  - tests/load/run-stages.sh:4 cd ~/load 실패를 처리하지 않는다(set -e 없음, SC2164).
+  - tests/load/run-stages.sh:4-7 결과 폴더 $DIR을 따옴표 없이 써서 공백 든 경로에서 깨진다(SC2086). 정상 사용(공백 없는 폴더 이름)에서는 드러나지 않는다.
+- Bandit 메모의 API · 입력 설명 오류(zip을 tar로, probe_local 호스트를 고정으로, probe.log를 CSV로 적음)를 고쳤다.

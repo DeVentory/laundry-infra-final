@@ -11,10 +11,10 @@
 | prometheus-blackbox-exporter | 0.24.0-2ubuntu0.3 | Apache-2.0 | Ubuntu 24.04 | LB · web 외부 감시 |
 | prometheus-node-exporter | 1.7.0-1ubuntu0.3 | Apache-2.0 | Ubuntu 24.04 | VM 지표 |
 | k6 | v2.4.0 | AGPL-3.0 | github.com/grafana/k6 릴리스(SHA-256 확인) | 부하 시험 도구. 실행만 하고 수정 · 배포하지 않으며 제출물에 넣지 않음 |
-| express | 4.22.1 | MIT | npm | 앱 웹 프레임워크 |
+| express | 4.22.3 | MIT | npm | 앱 웹 프레임워크 |
 | pg (node-postgres) | 8.23.1 | MIT | npm | PostgreSQL 클라이언트 |
 | redis (node-redis) | 4.7.1 | MIT | npm | Valkey(Redis 호환) 클라이언트 |
-| npm 하위 의존성 90개 | package-lock.json 기준(직접 의존성 3개 제외, qs · ms는 두 버전이 함께 있어 각각 셈) | MIT 82 · ISC 5 · BSD-3-Clause 2 · Apache-2.0 1 (각 package.json의 license 필드 집계) | npm | 위 패키지의 의존성. node_modules는 제출물에 넣지 않음 |
+| npm 하위 의존성 89개 | package-lock.json 기준(12/03 의존성 갱신 뒤, 직접 의존성 3개 제외, ms는 두 버전이 함께 있어 각각 셈) | MIT 82 · ISC 5 · BSD-3-Clause 1 · Apache-2.0 1 (각 package.json의 license 필드 집계) | npm | 위 패키지의 의존성. node_modules는 제출물에 넣지 않음 |
 | 세탁실 예약 앱 원본 | 2026-09-29 커밋 | MIT (본인 저작) | 본인 저장소 laundry-reservation | 서비스 앱(이력 없이 복사 후 수정) |
 | Terraform | 1.17.1 | BUSL-1.1 (HashiCorp, 오픈소스 아님 · 개인 · 학습용 사용) | releases.hashicorp.com 공식 zip(SHA-256 확인) | 인프라 배포 도구. 제출물에 넣지 않음 |
 | cloudstack/cloudstack provider | 0.5.0 | Apache-2.0 (provider 패키지의 LICENSE 확인) | registry.terraform.io | CloudStack 자원 관리 |

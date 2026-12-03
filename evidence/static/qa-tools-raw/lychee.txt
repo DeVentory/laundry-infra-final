@@ -1,0 +1,4 @@
+# lychee 오프라인(저장소 안 링크·앵커)
+🔍 8 Total (in 5ms) 🔗 8 Unique ✅ 7 OK 🚫 0 Errors 👻 1 Excluded
+
+exit=0

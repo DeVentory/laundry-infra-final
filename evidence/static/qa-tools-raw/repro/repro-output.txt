@@ -1,0 +1,18 @@
+# 실행 2026-12-03 13:15:19 KST · zsh run-repro.sh <a35a5b6 잠금 파일로 npm ci 한 폴더>
+# Node v24.14.0 · body-parser 1.20.5
+1) 응답 400 → 살아 있음
+2) deflate 응답: b'HTTP/1.1 404 Not Found' → 살아 있음
+3) gzip 응답: b'HTTP/1.1 400 Bad Request' → 살아 있음
+4) deflate-zero 응답: b'HTTP/1.1 404 Not Found' → 살아 있음
+5) gzip-zero 응답: b'HTTP/1.1 404 Not Found' → 살아 있음
+6) deflate 41414141 응답: b'HTTP/1.1 404 Not Found' → 살아 있음
+7) deflate 789c4141 응답: b'HTTP/1.1 404 Not Found' → 살아 있음
+8) gzip 1f8b4141 응답: b'HTTP/1.1 400 Bad Request' → 살아 있음
+9) gzip 1f8b0800 응답: b'HTTP/1.1 400 Bad Request' → 살아 있음
+10) deflate ffffffff 응답: b'HTTP/1.1 404 Not Found' → 살아 있음
+# Node 18 컨테이너(docker node:18-slim, 네트워크 없음)
+11) gzip TRAIL1 응답: HTTP/1.1 400 Bad Request (v18.20.8) → 살아 있음
+12) deflate TRAIL1 응답: HTTP/1.1 404 Not Found (v18.20.8) → 살아 있음
+13) gzip LATE 응답: HTTP/1.1 400 Bad Request (v18.20.8) → 살아 있음
+14) deflate LATE 응답: HTTP/1.1 404 Not Found (v18.20.8) → 살아 있음
+총 14회
