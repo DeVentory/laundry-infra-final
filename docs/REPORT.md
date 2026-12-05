@@ -472,11 +472,11 @@ AI에게 Well-Architected 탐지 원칙을 적용해 검토하게 한 결과(12/
 
 | 대상 | 검사 | 결과(제출 직전 커밋 기준, 원본 파일 머리에 커밋 표기) |
 | --- | --- | --- |
-| 로컬 저장소 이력 | `gitleaks git --redact` | 커밋 60개(점검 커밋 698f1bb), **유출 0건** |
+| 로컬 저장소 이력 | `gitleaks git --redact` | 커밋 62개(점검 커밋 ad48c19), **유출 0건** |
 | 로컬 작업 폴더 | `gitleaks dir --redact` + 각 파일 `git check-ignore` | 19건 · 5개 파일(비밀번호 파일과 교체 전 백업 3, `terraform.tfvars`, provider 문서 예시) **모두 저장소 제외 대상** → 제출 · 공개에 들어가지 않음 |
 | 추적 파일 이름 | tfstate · 실제 tfvars · .env · 키 · 비밀 파일 이름 검색 | 0개(State 백업은 저장소 밖으로 옮김) |
-| 제출 zip | `git archive`(추적 파일만) → zip → 압축 풀어 `gitleaks dir` · 금지 파일 이름 · NFC 검사 | 파일 287개(점검 커밋 698f1bb), 금지 이름 0, NFC 아닌 이름 0, **유출 0건** |
-| 공개용 사본 | `gitleaks git` · `gitleaks dir`, 내부 IP · 학번(나뉜 형태 포함, 모든 커밋) · 로컬 경로 · PDF 글자 검색, 커밋 작성자 | 커밋 13개 유출 0건, IP(Terraform 코드의 동작 값 제외) · 학번 · 경로 0, 작성자 GitHub noreply(12/02 재점검. 그 전 점검은 나뉜 학번을 못 잡음, 아래) |
+| 제출 zip | `git archive`(추적 파일만) → zip → 압축 풀어 `gitleaks dir` · 금지 파일 이름 · NFC 검사 | 파일 287개(점검 커밋 ad48c19), 금지 이름 0, NFC 아닌 이름 0, **유출 0건** |
+| 공개용 사본 | `gitleaks git` · `gitleaks dir`, 내부 IP · 학번(나뉜 형태 포함, 모든 커밋) · 로컬 경로 · PDF 글자 검색, 커밋 작성자 | 커밋 14개 유출 0건, IP(Terraform 코드의 동작 값 제외) · 학번 · 경로 0, 작성자 GitHub noreply(12/02 재점검. 그 전 점검은 나뉜 학번을 못 잡음, 아래) |
 
 원본: `evidence/secrets/secret-check.txt`, `zip-check.txt`(값은 모두 가림). 제출 zip은 `make_submission.py`가 만들 때마다 같은 검사를 다시 하고 결과를 zip 옆(`zip-check-final.txt`)에 남기며, 커밋 전 검사 훅이 이후 커밋도 매번 검사한다.
 
@@ -518,7 +518,7 @@ AI에게 Well-Architected 탐지 원칙을 적용해 검토하게 한 결과(12/
 
 - **원인:** libpq는 연결 제한을 2초 미만으로 줄 수 없어 확인 1회가 약 3초 → 5회면 약 12초. 앱은 응답 없는 서버에 쿼리가 묶였다.
 - **조치 · 설계 변경:**
-  - 바꾼 것: 감시 0.5초 간격 · 3회 · 판정 1초 제한, 앱 `query_timeout` 2초 + 시간 초과도 주 서버 재탐색 대상. VM 설정 코드(`config/roles/ops.sh`, `config/deploy.sh`)와 앱(`app/db.js`)을 바꿨고(커밋 94a6da5) **Terraform 변경은 없다.**
+  - 바꾼 것: 감시 0.5초 간격 · 3회 · 판정 1초 제한, 앱 `query_timeout` 2초 + 시간 초과도 주 서버 재탐색 대상. VM 설정 코드(`config/roles/ops.sh`, `config/deploy.sh`)와 앱(`app/db.js`)을 바꿨고(커밋 94a6da5) **Terraform 변경은 없다.** 원인이 VM 안 감시 설정과 앱의 연결 · 쿼리 제한 시간에 있었고, 대응에 필요한 자원(DB VM 2대와 5432 경로)은 이미 Terraform 코드에 있었기 때문이다(아래).
   - Terraform이 받치는 부분: DB VM 2대(`compute.tf`의 `db-1` · `db-2`, 같은 Medium 오퍼링), 계층 ACL의 data 계층 안 5432(복제)와 ops → data 5432(감시 · 승격 · 백업) 허용(`network.tf`), DB VM 삭제 · 교체를 막는 정책 P7(`policies/check_plan.py`).
   - 검증에서 추가로 고친 것: 승격 명령이 판정용 1초 제한에 걸려 상태 저장 · 펜싱이 빠질 수 있는 문제 → 승격만 35초 제한 + 결과 재확인.
 - **전후 수치:** 쓰기 중단 **약 15초 → 4.4\~6.5초**(개선 후 3회, 최종 코드 6.5초). 단절부터 첫 성공 응답까지는 15.2초 → 6.8\~7.4초. 실패 7 → 2\~3건, 응답받은 쓰기 손실 0 → 0건(`evidence/s1/before-partition`, `after-partition`, `after-review-partition`, `final-check-partition`). 실패 응답이었지만 실제로 저장된 쓰기가 개선 전과 검증 반영 회차에 1건씩 있었다.
