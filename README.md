@@ -116,7 +116,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 
 ## 시연 영상
 
-`evidence/demo/demo.mp4`(약 1분 43초, 12/05 촬영). 서비스 접속, LB 분산, S1 · S4 장애 때 Prometheus 기록(리포트 부록 c7～c9와 같은 데이터), 알림 규칙, `terraform plan` + 정책 검사, 시크릿 검사를 보여 준다. 클라우드 상태를 바꾸지 않고 조회만 했고, AI가 만든 녹화 스크립트(`evidence/demo/record.js`)로 자동 촬영했다. 화면에 내부 IP와 학번이 보여 공개 저장소에는 넣지 않았다(제출 zip에만 있음).
+`evidence/demo/demo.mp4`(약 2분 13초, 12/05 촬영). 서비스 접속, LB 분산, 서비스 기능(로그인 → 예약 → 같은 시간 막힘 → 취소), S1 · S4 장애 때 Prometheus 기록(리포트 부록 c7～c9와 같은 데이터), 알림 규칙, `terraform plan` + 정책 검사, 시크릿 검사를 보여 준다. 인프라는 바꾸지 않았고, 서비스 기능 장면에서만 605호로 예약 1건을 만들고 취소했다(사용자 1명 등록). AI가 만든 녹화 스크립트(`evidence/demo/record.js`, `record-app.js`)로 자동 촬영했다. 화면에 내부 IP와 학번이 보여 공개 저장소에는 넣지 않았다(제출 zip에만 있음).
 
 ## 공개 저장소
 

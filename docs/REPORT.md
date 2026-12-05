@@ -472,11 +472,11 @@ AI에게 Well-Architected 탐지 원칙을 적용해 검토하게 한 결과(12/
 
 | 대상 | 검사 | 결과(제출 직전 커밋 기준, 원본 파일 머리에 커밋 표기) |
 | --- | --- | --- |
-| 로컬 저장소 이력 | `gitleaks git --redact` | 커밋 70개(점검 커밋 c4956cf), **유출 0건** |
+| 로컬 저장소 이력 | `gitleaks git --redact` | 커밋 72개(점검 커밋 952b43c), **유출 0건** |
 | 로컬 작업 폴더 | `gitleaks dir --redact` + 각 파일 `git check-ignore` | 19건 · 5개 파일(비밀번호 파일과 교체 전 백업 3, `terraform.tfvars`, provider 문서 예시) **모두 저장소 제외 대상** → 제출 · 공개에 들어가지 않음 |
 | 추적 파일 이름 | tfstate · 실제 tfvars · .env · 키 · 비밀 파일 이름 검색 | 0개(State 백업은 저장소 밖으로 옮김) |
-| 제출 zip | `git archive`(추적 파일만) → zip → 압축 풀어 `gitleaks dir` · 금지 파일 이름 · NFC 검사 | 파일 295개(점검 커밋 c4956cf), 금지 이름 0, NFC 아닌 이름 0, **유출 0건** |
-| 공개용 사본 | `gitleaks git` · `gitleaks dir`, 내부 IP · 학번(나뉜 형태 포함, 모든 커밋) · 로컬 경로 · PDF 글자 검색, 커밋 작성자 | 커밋 18개(시연 영상 폴더는 공개 사본에서 뺌) 유출 0건, IP(Terraform 코드의 동작 값 제외) · 학번 · 경로 0, 작성자 GitHub noreply(12/02 재점검. 그 전 점검은 나뉜 학번을 못 잡음, 아래) |
+| 제출 zip | `git archive`(추적 파일만) → zip → 압축 풀어 `gitleaks dir` · 금지 파일 이름 · NFC 검사 | 파일 297개(점검 커밋 952b43c), 금지 이름 0, NFC 아닌 이름 0, **유출 0건** |
+| 공개용 사본 | `gitleaks git` · `gitleaks dir`, 내부 IP · 학번(나뉜 형태 포함, 모든 커밋) · 로컬 경로 · PDF 글자 검색, 커밋 작성자 | 커밋 19개(시연 영상 폴더는 공개 사본에서 뺌) 유출 0건, IP(Terraform 코드의 동작 값 제외) · 학번 · 경로 0, 작성자 GitHub noreply(12/02 재점검. 그 전 점검은 나뉜 학번을 못 잡음, 아래) |
 
 원본: `evidence/secrets/secret-check.txt`, `zip-check.txt`(값은 모두 가림). 제출 zip은 `make_submission.py`가 만들 때마다 같은 검사를 다시 하고 결과를 zip 옆(`zip-check-final.txt`)에 남기며, 커밋 전 검사 훅이 이후 커밋도 매번 검사한다.
 
