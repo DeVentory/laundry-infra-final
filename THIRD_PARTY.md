@@ -31,3 +31,16 @@
 | prometheus-alertmanager | 0.26.0+ds-1ubuntu0.3 | Apache-2.0 | Ubuntu 24.04 | 알림 전달(ops-1) |
 | markdownlint-cli2 | 0.24.2(공식 컨테이너) | MIT | github.com/DavidAnson/markdownlint-cli2 | 문서 형식 검사. 제출물에 넣지 않음 |
 | lychee | 0.24.2(공식 컨테이너 lycheeverse/lychee) | Apache-2.0 / MIT | github.com/lycheeverse/lychee | 문서 링크 검사. 제출물에 넣지 않음 |
+| playwright-core | 판 기록 없음(npx 캐시로 실행, 로컬 캐시에 1.63.0 · 1.65.0-alpha · 1.66.0-alpha가 있음) | Apache-2.0 (package.json license 필드, 세 판 모두) | npm | 헤드리스 Chrome 화면 시험(`scenarios/security/*-flow.js`). 제출물에 넣지 않음 |
+| poppler (pdftotext · pdfinfo · pdftoppm) | 26.04.0(12/05 확인한 설치본) | GPL-2.0-only OR GPL-3.0-only | Homebrew | 리포트 PDF 글자 · 쪽수 점검. 제출물에 넣지 않음 |
+| qpdf | 12.4.2(12/05 확인한 설치본) | Apache-2.0 | Homebrew | PDF 구조 점검(12/01). 제출물에 넣지 않음 |
+| npm (npm audit) | 11.9.0 | Artistic-2.0 (npm package.json) | Node.js와 함께 설치 | 앱 의존성 설치 · 알려진 취약점 점검. 제출물에 넣지 않음 |
+| OSV-Scanner | 판 기록 없음(공식 컨테이너 ghcr.io/google/osv-scanner) | Apache-2.0 | github.com/google/osv-scanner | 의존성 취약점 점검(12/03). 제출물에 넣지 않음 |
+| Semgrep | 1.187.0(공식 컨테이너 semgrep/semgrep) | LGPL-2.1-only | github.com/semgrep/semgrep | JS · Python 보안 정적 분석(12/03). 제출물에 넣지 않음 |
+| Bandit | 1.9.4(pipx) | Apache-2.0 | PyPI | Python 보안 점검(12/03). 제출물에 넣지 않음 |
+| Ruff | 0.17.6(pipx) | MIT | PyPI | Python 린트(12/03). 제출물에 넣지 않음 |
+| ShellCheck | 0.11.0(공식 컨테이너 koalaman/shellcheck:stable) | GPL-3.0-or-later | github.com/koalaman/shellcheck | bash 스크립트 점검(12/03). 제출물에 넣지 않음 |
+| TruffleHog | 3.100.1 | AGPL-3.0-only | github.com/trufflesecurity/trufflehog | 시크릿 점검(12/03). 실행만 하고 수정 · 배포하지 않으며 제출물에 넣지 않음 |
+| promtool · amtool | 판 기록 없음(Prometheus · Alertmanager 공식 컨테이너) | Apache-2.0 | prometheus.io | 알림 규칙 · Alertmanager 설정 검사(12/03). 제출물에 넣지 않음 |
+
+- 12/05에 추가한 행(playwright-core부터 promtool · amtool까지)은 점검 · 시험에만 쓴 도구다. 라이선스는 Homebrew formula 메타데이터(`brew info --json`)나 패키지의 package.json에서 읽었다. 판은 실행 기록(`evidence/static/qa-tools-1.txt`, `qa-tools-raw/`)에 있는 값을 적었다. 실행 기록에 판이 없는 poppler · qpdf는 12/05에 확인한 설치본 판이고, 실행 당시 판과 다를 수 있다.

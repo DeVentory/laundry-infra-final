@@ -34,9 +34,10 @@ flowchart LR
   w1 & w2 -- 6379 --> c1
   db1 <-. "WAL 스트리밍(비동기, 슬롯)" .-> db2
   o1 -- "감시 · 승격 · 펜싱 · pg_dump" --> db1 & db2
-  o1 -- "수집 9100 · 9187, blackbox" --> w1 & w2 & db1 & db2 & c1
   lg -- "부하(LB 경유 또는 web 직접)" --> w1 & w2
 ```
+
+수집 · 감시 경로는 그림에서 생략했다. ops-1이 9100(node exporter)은 VM 7대 모두, 9187(postgres exporter)은 DB 2대에서 수집하고, blackbox는 LB(`/`, `/healthz`)와 web 2대(`/healthz`)를 5초마다 본다(`config/deploy.sh` ops 단계).
 
 요청 · 배포 · 시나리오 대응 흐름도는 리포트 2.3절.
 
@@ -46,7 +47,7 @@ flowchart LR
 | --- | --- | --- |
 | 가용성(평상시 초당 50건 30분, 11/30 구성 · 최종 구성 각 1회) | 월 99.5% | LB 감시 360/360 · 360/360, 서버 오류 0(30분 표본이라 월 목표 달성 증명은 아님) |
 | 조회 p95(평상시) | 200ms 이하 | 8.9ms · 최종 구성 11.9ms |
-| DB 주 서버 네트워크 단절 시 쓰기 중단 | 30초 이내 | 약 15초 → 개선 후 4.4\~6.5초(3회, 최종 코드 6.5초), 응답받은 쓰기 손실 0건(비동기 손실 구간은 시험 못 함) |
+| DB 주 서버 네트워크 단절 시 쓰기 중단 | 30초 이내 | 약 15초 → 개선 후 4.4\~6.5초(3회, 마지막 회차 6.5초), 응답받은 쓰기 손실 0건(비동기 손실 구간은 시험 못 함) |
 | 백업 복원 / RPO | — / 15분 | 복원 작업 약 4초(앱 전환 제외) / 최대 15분 |
 | 처리 한계 | — | web 1대 초당 1,600건(p95 26ms). LB 경유는 쉬었다 몰리면 무너지는 것으로 보임(추정) → 운영 기준 초당 약 400건(판단) |
 | 비밀 값 교체 중 실패 | 단순 방식보다 줄이기 | 22건 → 개선 후 3\~4건(최종 스크립트 3건), 이전 비밀번호 거부 확인 |
@@ -72,7 +73,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
   - `admin_cidr`: Mac의 VPN 주소(10.8.0.x)가 아니라 **클라우드가 보는 출발지**를 /32로 넣는다. 이 학교 VPN에서는 `10.0.x.x/32`였다(콘솔 이벤트의 로그인 출발지로 확인). 틀리면 plan · apply는 통과하고 `deploy.sh`의 첫 SSH와 healthz가 시간 초과로 끝난다.
   - `name_prefix`: 영문 소문자 · 숫자 · 하이픈만(VM 이름 뒤에 붙음, 예: 학번 숫자).
 - 자원 한도: 기본 구성은 VM 7대, 10 vCPU · 20GiB, 루트 디스크 7 × 20GiB = 140GiB, 공인 IP 2개(Terraform이 만드는 LB · 관리용, VPC 기본 Source NAT 주소는 별도)다. apply 전에 콘솔 대시보드에서 VM · vCPU · 메모리 · 주 스토리지의 남은 한도를 확인하고, `terraform/policies/limits.json`의 budget(작성자 계정 기준 16 vCPU · 32GiB)을 본인 남은 한도로 고친다.
-- 준비 대기와 재실행: apply 뒤 cloud-init이 최대 약 10분 걸린다. `config/deploy.sh all`의 대기 단계(`wait`)는 VM마다 한 번만 확인하므로, 실패하면 몇 분 뒤 다시 실행한다. `all`은 다시 실행해도 안전하다(비밀번호를 새로 만들지 않음). 실측: apply 약 4.5분 + cloud-init 약 2.5분 + deploy 약 1분.
+- 준비 대기와 재실행: apply 뒤 cloud-init이 최대 약 10분 걸린다. `config/deploy.sh all`의 대기 단계(`wait`)는 VM마다 한 번만 확인하므로, 실패하면 몇 분 뒤 다시 실행한다. `all`은 다시 실행해도 안전하다(비밀번호를 새로 만들지 않음). 실측: apply 약 4.5분 + cloud-init 약 2.5분 + deploy 34초(명령 사이 수동 확인 시간 제외, 리포트 3.1절).
 - 접속 범위: LB "공인" 주소는 학교 VPN 안쪽 주소이고 `admin_cidr`와 VPC 안에서만 열린다. 확인하는 사람도 VPN을 써야 한다.
 - 관리자 페이지 `/admin` 비밀번호는 `config/.generated/secrets.env`의 `ADMIN_PASSWORD`다.
 - `web_count`는 변수상 2\~4지만 `deploy.sh` · 시나리오 스크립트는 web-1 · web-2만 다루므로 **2만 지원**한다.
@@ -89,7 +90,7 @@ git config core.hooksPath .githooks             # 커밋 전 gitleaks 검사
 | 변수 | 쓰는 곳 | 뜻 |
 | --- | --- | --- |
 | `DB_PRIMARY_NAME=db-1\|db-2` | `deploy.sh db/ops` | 주 서버를 직접 지정(기본은 실제 상태로 판별, 판별 불가면 멈춤) |
-| `FORCE_REBUILD=yes` | `deploy.sh db` | 데이터가 있는 서버를 대기로 다시 만드는 것을 허용(기본은 멈춤) |
+| `FORCE_REBUILD=yes` | `deploy.sh db` | 쓰기 가능한 주 서버(읽기 전용 · 복구 중이 아니고 데이터가 있는 서버)를 대기로 다시 만드는 것을 허용(기본은 멈춤). 이미 같은 주 서버를 따라가는 대기 서버는 설정만 다시 읽고, 펜싱된 서버 · 다른 서버를 따르던 대기 · 빈 서버 · PostgreSQL이 멈춘 서버는 이 값 없이도 다시 만든다 |
 | `RESET_FAILOVER_STATE=yes\|auto\|no` | `deploy.sh ops` | 감시 상태 파일(주 · 대기)을 다시 씀. 기본 auto = 실제 판정과 다를 때만 |
 
 페일오버 뒤에는 `config/deploy.sh db`(이전 주 서버가 펜싱돼 있으면 자동 판별해 새 주 서버의 대기로 다시 만듦) → `config/deploy.sh ops`(감시 상태 자동 갱신) 순서로 실행한다. DB 한 대가 응답하지 않으면 판별이 멈추므로 상태를 확인한 뒤 `DB_PRIMARY_NAME`을 지정한다. `deploy.sh ops`는 대기로 지정할 서버가 실제 대기(복구 중)가 아니면 멈춘다(12/02 추가: 순서를 바꿔 `ops`를 먼저 돌리면 다음 장애 때 두 DB가 모두 읽기 전용이 되는 경로를 막음). 감시 상태를 그대로 두고 설정만 다시 적용하려면 `RESET_FAILOVER_STATE=no`.
