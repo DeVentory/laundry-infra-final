@@ -2,6 +2,7 @@
 """공개 저장소용 사본 만들기: HEAD를 내보내고 문서 · 증거의 내부 IP와 학번을 가린다(이름은 둔다).
 - IP: 10.x.x.x → 10.0.x.x 형식, 192.168.a.b → 192.168.a.x (CIDR '/..'는 그대로), Terraform 코드(terraform/)의 IP는 동작에 필요해 그대로.
 - 학번: 모든 텍스트 파일에서 <학번>으로, 캡처 PNG(VM 이름 범례)는 범례를 다시 그린다.
+- 시연 영상 폴더(evidence/demo/)는 가릴 수 없어 공개 사본에서 뺀다.
 사용법: MASK_SID=<가릴 학번 8자리> python3 scripts/make_public_export.py <출력 폴더>   (출력 폴더는 비어 있어야 함)
 - 학번은 코드에 적지 않고 환경 변수로만 받는다(12/02: 나눠 적은 문자열이 공개 사본에 그대로 남은 사고 뒤 바꿈).
   숫자 사이에 따옴표 · 공백 같은 글자가 끼어 나뉜 형태도 함께 가린다."""
@@ -15,6 +16,9 @@ HOME = os.path.expanduser('~')
 root = pathlib.Path(__file__).resolve().parents[1]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=False)
 tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', str(root), 'archive', 'HEAD'], capture_output=True, check=True).stdout)).extractall(out)
+# 시연 영상은 화면에 내부 IP · 학번이 보여 가릴 수 없으므로 공개 사본에서 뺀다(제출 zip에만 넣음, 12/05)
+import shutil
+if (out / 'evidence/demo').exists(): shutil.rmtree(out / 'evidence/demo')
 ip = re.compile(r'(?<![\d.])(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.(?!0(?!\d))\d{1,3}|220\.149\.\d{1,3}\.\d{1,3})(?!\d|/\d)')
 def mask_ip(m):
     p = m.group(1).split('.')
